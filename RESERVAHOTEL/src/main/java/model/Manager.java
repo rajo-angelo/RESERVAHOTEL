@@ -1,5 +1,29 @@
 package model;
 
-public class Manager {
+import exception.ManagerException;
+import exception.UtilisateurException;
 
+public class Manager extends Utilisateur{
+	private Hotel hotel;
+
+	public Manager() {
+		
+	}
+	
+	public Manager(int id, String role, String nom, String email, String mot_de_passe,Hotel hotel) throws UtilisateurException, ManagerException {
+		super(id,role,nom,email,mot_de_passe);
+		this.setHotel(hotel);
+	}
+	
+	public void setHotel(Hotel hotel) throws ManagerException {
+		if(hotel == null ) {
+			throw new ManagerException("Aucun hotel trouvé pour le menager ! ");
+		}
+		
+		this.hotel = hotel;
+	}
+	
+	public Hotel getHotel() {
+		return hotel;
+	}
 }

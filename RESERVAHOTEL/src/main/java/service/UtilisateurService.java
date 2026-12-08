@@ -1,0 +1,48 @@
+package service;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+import org.mindrot.jbcrypt.BCrypt;
+
+import dao.UtilisateurDao;
+import exception.UtilisateurException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import model.Utilisateur;
+
+
+public class UtilisateurService {
+	private final UtilisateurDao  utilisateurdao = new UtilisateurDao();
+	public ArrayList<Utilisateur> liste() throws SQLException, UtilisateurException {
+		return utilisateurdao.tousUtilisateurs();
+	}
+	
+	public void inscrire(Utilisateur utilisateur, String confirme) throws UtilisateurException, SQLException {
+		if(utilisateurdao.ExisteEmail(utilisateur.getEmail())) throw new UtilisateurException("Cet e-mail est déjà utilisé. ");
+		if(!utilisateur.getMotDePasse().equals(confirme)) throw new UtilisateurException("Les mots de passe ne correspondent pas.");
+		String hash = BCrypt.hashpw(utilisateur.getMotDePasse(), BCrypt.gensalt(12));
+		utilisateur.setMotDePasse(hash);
+		utilisateurdao.ajouter(utilisateur);
+	}
+	
+	public void login(HttpServletRequest request, HttpServletResponse response,String email, String mot_de_passe) throws UtilisateurException, SQLException {
+		Utilisateur utilisateur = utilisateurdao.trouverParEmail(email);
+		
+        if (utilisateur != null && mot_de_passe != null && BCrypt.checkpw(mot_de_passe, utilisateur.getMotDePasse())) {
+            HttpSession session = request.getSession();
+            request.changeSessionId();                      // nouvel identifiant de session
+            session.setAttribute("utilisateurId", utilisateur.getId());
+            session.setAttribute("utilisateurEmail", utilisateur.getEmail());
+            session.setAttribute("utilisateurRole", utilisateur.getRole());
+            session.setMaxInactiveInterval(1 * 60);    // expire après 30 min d'inactivité
+        } else {
+        	throw new UtilisateurException("Email ou mot de passe incorrect.");
+        }
+	}
+	
+	public Utilisateur trouver(Utilisateur utilisateur) throws UtilisateurException, SQLException {
+		return utilisateurdao.trouver(utilisateur);
+	}
+}

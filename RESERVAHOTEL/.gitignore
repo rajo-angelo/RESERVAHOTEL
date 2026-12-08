@@ -1,0 +1,14 @@
+bin/
+target/
+build/
+*.class
+*.jar
+*.war
+.settings/
+.classpath
+.project
+.metadata/
+config.properties
+.env
+*.key
+ConnexionBd.java

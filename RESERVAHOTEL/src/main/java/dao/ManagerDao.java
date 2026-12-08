@@ -1,0 +1,209 @@
+package dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+import config.ConnexionBd;
+import exception.UtilisateurException;
+import model.Utilisateur;
+
+public class ManagerDao {
+	
+	public ArrayList<Utilisateur> tousUtilisateurs() throws SQLException, UtilisateurException{
+		ArrayList<Utilisateur> liste = new ArrayList<>();
+		Utilisateur utilisateur = new Utilisateur();
+		String sql = creationRequette(utilisateur,"selection");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,utilisateur,"selection");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				liste.add(new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe")));
+			}
+		}
+		
+		return liste;
+	}
+	
+	
+	public Utilisateur trouver(Utilisateur utilisateur) throws UtilisateurException, SQLException {
+		String sql = creationRequette(utilisateur,"rechercher");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,utilisateur,"rechercher");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+			}
+		}
+		return null;
+	}
+	
+	public Utilisateur trouverParEmail(String email) throws UtilisateurException, SQLException {
+		String sql = "SELECT *  FROM utilisateurs WHERE email = ?";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setString(1, email);
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+			}
+		}
+
+		return null;
+	}
+	
+	public boolean ExisteEmail(String email) throws SQLException {
+		String sql = "SELECT COUNT(*) AS n FROM utilisateurs WHERE email = ?";
+		int nombre = 0;
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setString(1, email);
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				nombre = res.getInt("n");
+			}
+		}
+
+		return nombre!=0;
+	}
+	
+	
+	
+	
+	public void ajouter(Utilisateur utilisateur) throws SQLException {
+		String sql = creationRequette(utilisateur,"ajouter");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			
+			preparationRequette(ps,utilisateur,"ajouter");
+			ps.executeUpdate();
+		}
+	}
+	
+	
+	
+	
+	public void preparationRequette(PreparedStatement ps, Utilisateur utilisateur, String action) throws SQLException {
+		String assigne = "";
+		if(action=="rechercher") assigne = "%";
+		
+		int index = 1;
+		
+		if(utilisateur.getId() > 0) {
+			ps.setInt(index, utilisateur.getId());
+			index ++ ;
+		}
+		
+		if(utilisateur.getNom() != null && !utilisateur.getNom().isBlank()) {
+			ps.setString(index, assigne + utilisateur.getNom()+ assigne);
+			index ++ ;
+		}
+		
+		if(utilisateur.getEmail() != null && !utilisateur.getEmail().isBlank()) {
+			ps.setString(index, assigne + utilisateur.getEmail() + assigne);
+			index ++ ;
+		}
+		
+		if(utilisateur.getMotDePasse() != null && !utilisateur.getMotDePasse().isBlank()) {
+			ps.setString(index, assigne + utilisateur.getMotDePasse() + assigne);
+			index ++ ;
+		}
+		
+		if(utilisateur.getRole() != null && !utilisateur.getRole().isBlank()) {
+			ps.setString(index, assigne + utilisateur.getRole() + assigne);
+			index ++ ;
+		}
+		
+		if(action.equals("modifier")) ps.setInt(index, utilisateur.getId());
+	}
+	
+	
+	public String creationRequette(Utilisateur utilisateur, String action) {
+		String sql = "";
+		String separation =" ";
+		String assigne = "";
+		
+		if(action.equals("selection")) {
+			separation = " ,";
+			assigne = "";
+		}
+		if(action.equals("ajouter")) {
+			separation = " ,";
+			assigne = "";
+		}
+		
+		if(action.equals("rechercher")) {
+			separation = " AND ";
+			assigne = " LIKE ?";
+		}
+		
+		if(action.equals("modifier")) {
+			separation = " ,";
+			assigne = " = ? ";
+		}
+		
+		int index = 0;
+		
+		if(utilisateur.getId() > 0 ) {
+			sql = sql + ( index==0?" ":separation) + " id"+ assigne;
+			index ++ ;
+		}
+		
+		if(utilisateur.getNom() != null && !utilisateur.getNom().isBlank()) {
+			sql = sql + ( index==0?" ":separation)  + " nom "+ assigne;
+			index ++ ;
+		}
+		
+		if(utilisateur.getEmail() != null && !utilisateur.getEmail().isBlank()) {
+			sql = sql + ( index==0?" ":separation)  + " email "+ assigne;
+			index ++ ;
+		}
+		
+		if(utilisateur.getMotDePasse() != null && !utilisateur.getMotDePasse().isBlank()) {
+			sql = sql + ( index==0?" ":separation)  + " mot_de_passe "+ assigne;
+			index ++ ;
+		}
+		
+		if(utilisateur.getRole() != null && !utilisateur.getRole().isBlank()) {
+			sql = sql + ( index==0?" ":separation)  + " role "+ assigne;
+			index ++ ;
+		}
+		
+
+		
+		if(action.equals("modifier")) {
+			sql = "UPDATE utilisateurs SET " + sql + " WHERE id = ?";
+		}
+		
+		if(action.equals("selection")) {
+			sql = "SELECT  * FROM utilisateurs";
+		}
+		
+		if(action.equals("rechercher")) {
+			sql = "SELECT  * FROM utilisateurs WHERE " + sql ;
+		}
+		
+		if(action.equals("ajouter")) {
+			String aremplir = "";
+			for(int i = 1; i<= index ; i++) {
+				aremplir += i==index?" ?":" ?,";
+			}
+			sql = "INSERT INTO utilisateurs(" + sql + " ) VALUES ("+ aremplir + ")";
+		}
+		
+		System.out.println("requette  Utilisateurs "+ sql);
+		return sql;
+	}
+}
