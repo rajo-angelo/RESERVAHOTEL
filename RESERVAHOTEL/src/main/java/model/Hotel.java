@@ -11,6 +11,7 @@ public class Hotel {
 	private String ville;
 	private String description;
 	private Manager manager;
+	private String adresse;
 	private String nom;
 	private ArrayList<Chambre> chambres;
 	private String cle;
@@ -19,14 +20,13 @@ public class Hotel {
 		
 	}
 	
-	public Hotel(int id, Manager manager, String nom, String ville, String description, String cle, ArrayList<Chambre> chambres) throws HotelException {
+	public Hotel(int id, String nom, String ville, String adresse, String description, String cle) throws HotelException {
 		this.setId(id);
-		this.setManager(manager);
 		this.setNom(nom);
 		this.setVille(ville);
 		this.setDescription(description);
+		this.setAdresse(adresse);
 		this.setCle(cle);
-		this.setChambre(chambres);
 	}
 	
 	public void setId(int id) throws HotelException{
@@ -39,14 +39,14 @@ public class Hotel {
 	
 	public void setNom(String nom) throws HotelException{
 		if(nom == null || nom.isBlank()) {
-			throw new HotelException("Nom du client vide non valide");
+			throw new HotelException("Nom de l'hotel ne peut pas être vide");
 		}
 		this.nom = nom;
 	}
 	
 	public void setCle(String cle) throws HotelException{
 		if(cle == null || cle.isBlank()) {
-			throw new HotelException("Cle vide d'hotel non valide ");
+			throw new HotelException("Cle de l'hotel ne peut pas être vide");
 		}
 		this.cle = cle;
 	}
@@ -58,21 +58,28 @@ public class Hotel {
 	
 	public void setDescription(String description) throws HotelException{
 		if(description == null || description.isBlank()) {
-			throw new HotelException("Description d'hotel vide non valide !");
+			throw new HotelException("Description de l'hotel ne peut pas être vide!");
 		}
 		this.description = description;
+	}
+	
+	public void setAdresse(String adresse) throws HotelException{
+		if(adresse == null || adresse.isBlank()) {
+			throw new HotelException("Description de l'hotel ne peut pas être vide!");
+		}
+		this.adresse = adresse;
 	}
 	
 	
 	public void setManager(Manager manager) throws HotelException{
 		if(manager == null) {
-			throw new HotelException("Manager d'hotel non trouver !");
+			throw new HotelException("Aucun manager de l'Hotel  trouver !");
 		}
 		this.manager = manager;
 	}
 	
 	public void setChambre(ArrayList<Chambre> chambres) throws HotelException{
-		if(chambres == null || chambres.isEmpty()) throw new HotelException("liste de chambre vide d'hotel non valide !");
+		if(chambres == null || chambres.isEmpty()) throw new HotelException("liste de chambre  de l'hotel ne peut pas être vide !");
 		this.chambres = chambres;
 	}
 	
@@ -103,5 +110,9 @@ public class Hotel {
 	
 	public String getCle() {
 		return cle;
+	}
+	
+	public String getAdresse() {
+		return adresse;
 	}
 }

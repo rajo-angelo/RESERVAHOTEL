@@ -7,7 +7,11 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 
 import config.ConnexionBd;
+import exception.ClientException;
+import exception.ManagerException;
 import exception.UtilisateurException;
+import model.Client;
+import model.Manager;
 import model.Utilisateur;
 
 public class UtilisateurDao {
@@ -42,6 +46,39 @@ public class UtilisateurDao {
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
 				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+			}
+		}
+		return null;
+	}
+	
+	public Manager trouverUtilisateurManager(Utilisateur utilisateur) throws UtilisateurException, SQLException, ManagerException {
+		utilisateur.setRole("manager");
+		String sql = creationRequette(utilisateur,"rechercher");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,utilisateur,"rechercher");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				return new Manager(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+			}
+		}
+		return null;
+	}
+	
+	
+	public Client trouverUtilisateurClient(Utilisateur utilisateur) throws UtilisateurException, SQLException, ClientException {
+		utilisateur.setRole("client");
+		String sql = creationRequette(utilisateur,"rechercher");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,utilisateur,"rechercher");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				return new Client(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
 			}
 		}
 		return null;

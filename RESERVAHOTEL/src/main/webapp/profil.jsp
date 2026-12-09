@@ -14,10 +14,10 @@
 	<p>Role : <c:out value="${utilisateur.getRole() }"></c:out></p>
 	
 	<c:if test="${utilisateur.getRole().equals('client') }">
-		<a href="">creer mon hotel</a>
+		<a href="${pageContext.request.contextPath}/hotel/creer">Creer mon hotel</a>
 	</c:if>
 	<c:if test="${utilisateur.getRole().equals('manager') }">
-		<a href="">Consulter mon hotel</a>
+		<a href="${pageContext.request.contextPath}/chambre/creer">Consulter mon hotel</a>
 	</c:if>
 	
 </body>

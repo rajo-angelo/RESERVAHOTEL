@@ -6,14 +6,17 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
+
 import config.ConnexionBd;
+import exception.HotelException;
+import exception.ManagerException;
 import exception.UtilisateurException;
 import model.Hotel;
 import model.Utilisateur;
 
 public class HotelDao {
 	
-	public ArrayList<Hotel> tousHotel() throws SQLException, UtilisateurException{
+	public ArrayList<Hotel> tousHotel() throws SQLException, UtilisateurException, HotelException{
 		ArrayList<Hotel> liste = new ArrayList<>();
 		Hotel hotel = new Hotel();
 		String sql = creationRequette(hotel,"selection");
@@ -24,7 +27,8 @@ public class HotelDao {
 			preparationRequette(ps,hotel,"selection");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-				
+				hotel = new Hotel(res.getInt("id"),res.getString("nom"), res.getString("ville"),res.getString("adresse"),res.getString("description"),res.getString("cle"));
+				liste.add(hotel);
 			}
 		}
 		
@@ -32,64 +36,75 @@ public class HotelDao {
 	}
 	
 	
-	public Utilisateur trouver(Hotel hotel) throws UtilisateurException, SQLException {
+	public Hotel trouver(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException {
 		String sql = creationRequette(hotel,"rechercher");
-		
+		UtilisateurDao utilisateurdao = new UtilisateurDao();
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
 			preparationRequette(ps,hotel,"rechercher");
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+				int idManager = res.getInt("id_manager");
+				Utilisateur utilisateur = new Utilisateur();
+				utilisateur.setId(idManager);
+				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				return hotel;
 			}
 		}
 		return null;
 	}
 	
-	public Utilisateur trouverParEmail(String email) throws UtilisateurException, SQLException {
-		String sql = "SELECT *  FROM utilisateurs WHERE email = ?";
+	public Hotel trouverParId(int Id) throws UtilisateurException, SQLException, HotelException, ManagerException {
+		String sql = "SELECT * FROM hotels WHERE id = ?";
+		UtilisateurDao utilisateurdao = new UtilisateurDao();
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
-			ps.setString(1, email);
+			ps.setInt(1, Id);
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+				Hotel hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				return hotel;
 			}
 		}
-
 		return null;
 	}
 	
-	public boolean ExisteEmail(String email) throws SQLException {
-		String sql = "SELECT COUNT(*) AS n FROM utilisateurs WHERE email = ?";
-		int nombre = 0;
-		try(Connection conn = ConnexionBd.getConnection();
-				PreparedStatement ps = conn.prepareStatement(sql);
-				){
-			ps.setString(1, email);
-			ResultSet res = ps.executeQuery();
-			if(res.next()) {
-				nombre = res.getInt("n");
-			}
-		}
-
-		return nombre!=0;
-	}
+	
+	
+	
+	
+	
 	
 	
 	
 	
 	public void ajouter(Hotel hotel) throws SQLException {
-		String sql = creationRequette(hotel,"ajouter");
-		
-		try(Connection conn = ConnexionBd.getConnection();
-				PreparedStatement ps = conn.prepareStatement(sql);
-				){
-			
-			preparationRequette(ps,hotel,"ajouter");
-			ps.executeUpdate();
+		String sqlHotel = creationRequette(hotel,"ajouter");
+		String sqlManager = "UPDATE utilisateurs SET role = ? WHERE id = ? ";
+		try(Connection conn = ConnexionBd.getConnection()){
+			conn.setAutoCommit(false);
+				
+			try {
+				try (PreparedStatement ps = conn.prepareStatement(sqlManager)){
+					ps.setString(1, "manager");
+					ps.setInt(2, hotel.getManager().getId());
+					ps.executeUpdate();
+				}
+					
+				try (PreparedStatement ps = conn.prepareStatement(sqlHotel)){
+					preparationRequette(ps,hotel,"ajouter");
+					ps.executeUpdate();
+				}
+				
+				conn.commit();
+					
+			} catch (SQLException e) {
+				conn.rollback();                             // on annule tout en cas d'erreur
+		        throw e;
+		    }
 		}
 	}
 	
@@ -114,6 +129,11 @@ public class HotelDao {
 		
 		if(hotel.getVille() != null && !hotel.getVille() .isBlank()) {
 			ps.setString(index, assigne + hotel.getVille()  + assigne);
+			index ++ ;
+		}
+		
+		if(hotel.getAdresse() != null && !hotel.getAdresse() .isBlank()) {
+			ps.setString(index, assigne + hotel.getAdresse()  + assigne);
 			index ++ ;
 		}
 		
@@ -177,6 +197,11 @@ public class HotelDao {
 			index ++ ;
 		}
 		
+		if(hotel.getAdresse() != null && !hotel.getAdresse().isBlank()) {
+			sql = sql + ( index==0?" ":separation)  + " adresse "+ assigne;
+			index ++ ;
+		}
+		
 		if(hotel.getDescription() != null && !hotel.getDescription().isBlank()) {
 			sql = sql + ( index==0?" ":separation)  + " description "+ assigne;
 			index ++ ;
@@ -217,4 +242,6 @@ public class HotelDao {
 		System.out.println("requette  hotels "+ sql);
 		return sql;
 	}
+
+
 }

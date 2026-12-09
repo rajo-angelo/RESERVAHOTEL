@@ -17,7 +17,7 @@ import java.io.IOException;
 /**
  * Servlet Filter implementation class AuthetificationManager
  */
-@WebFilter(urlPatterns = {"/manager/*"})
+@WebFilter(urlPatterns = {"/manager/*","/chambre/creer"})
 public class AuthetificationManager extends HttpFilter implements Filter {
        
     /**
@@ -52,7 +52,7 @@ public class AuthetificationManager extends HttpFilter implements Filter {
         if (connecte) {
             chain.doFilter(request, response);       // laisse passer vers la servlet
         } else {
-            resp.sendRedirect(req.getContextPath() + "/login");
+            resp.sendRedirect(req.getContextPath() + "/login.jsp");
         }
 	}
 

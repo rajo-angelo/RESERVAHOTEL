@@ -7,87 +7,85 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 
 import config.ConnexionBd;
+import exception.HotelException;
+import exception.ManagerException;
 import exception.UtilisateurException;
+import model.Hotel;
+import model.Manager;
 import model.Utilisateur;
 
 public class ManagerDao {
 	
-	public ArrayList<Utilisateur> tousUtilisateurs() throws SQLException, UtilisateurException{
-		ArrayList<Utilisateur> liste = new ArrayList<>();
-		Utilisateur utilisateur = new Utilisateur();
-		String sql = creationRequette(utilisateur,"selection");
+	public ArrayList<Manager> tousUtilisateurs() throws SQLException, ManagerException, UtilisateurException{
+		ArrayList<Manager> liste = new ArrayList<>();
+		Manager manager = new Manager();
+		manager.setRole("manager");
+		String sql = creationRequette(manager,"selection");
 		
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
-			preparationRequette(ps,utilisateur,"selection");
+			preparationRequette(ps,manager,"selection");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-				liste.add(new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe")));
+					liste.add(new Manager(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe")));	
 			}
-		}
+		} 
 		
 		return liste;
 	}
 	
 	
-	public Utilisateur trouver(Utilisateur utilisateur) throws UtilisateurException, SQLException {
-		String sql = creationRequette(utilisateur,"rechercher");
+	public ArrayList<Manager> rechercher(Manager manager) throws SQLException, ManagerException, UtilisateurException{
+		ArrayList<Manager> liste = new ArrayList<>();
+		manager.setRole("manager");
+		String sql = creationRequette(manager,"rechercher");
 		
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
-			preparationRequette(ps,utilisateur,"rechercher");
+			preparationRequette(ps,manager,"rechercher");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+					liste.add(new Manager(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe")));	
+			}
+		} 
+		
+		return liste;
+	}
+	
+	
+	public Manager trouver(Manager manager) throws UtilisateurException, SQLException, ManagerException, HotelException {
+		manager.setRole("manager");
+		HotelDao hoteldao = new HotelDao();
+		String sql = creationRequette(manager,"rechercher");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,manager,"rechercher");
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+				manager = new Manager(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+				Hotel hotel = new Hotel();
+				hotel.setManager(manager);
+				hotel = hoteldao.trouver(hotel);
+				manager.setHotel(hotel);
+				return manager;
 			}
 		}
 		return null;
 	}
 	
-	public Utilisateur trouverParEmail(String email) throws UtilisateurException, SQLException {
-		String sql = "SELECT *  FROM utilisateurs WHERE email = ?";
-		try(Connection conn = ConnexionBd.getConnection();
-				PreparedStatement ps = conn.prepareStatement(sql);
-				){
-			ps.setString(1, email);
-			ResultSet res = ps.executeQuery();
-			if(res.next()) {
-				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
-			}
-		}
-
-		return null;
-	}
 	
-	public boolean ExisteEmail(String email) throws SQLException {
-		String sql = "SELECT COUNT(*) AS n FROM utilisateurs WHERE email = ?";
-		int nombre = 0;
-		try(Connection conn = ConnexionBd.getConnection();
-				PreparedStatement ps = conn.prepareStatement(sql);
-				){
-			ps.setString(1, email);
-			ResultSet res = ps.executeQuery();
-			if(res.next()) {
-				nombre = res.getInt("n");
-			}
-		}
-
-		return nombre!=0;
-	}
-	
-	
-	
-	
-	public void ajouter(Utilisateur utilisateur) throws SQLException {
-		String sql = creationRequette(utilisateur,"ajouter");
+	public void ajouter(Manager manager) throws SQLException {
+		String sql = creationRequette(manager,"ajouter");
 		
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
 			
-			preparationRequette(ps,utilisateur,"ajouter");
+			preparationRequette(ps,manager,"ajouter");
 			ps.executeUpdate();
 		}
 	}
@@ -188,7 +186,7 @@ public class ManagerDao {
 		}
 		
 		if(action.equals("selection")) {
-			sql = "SELECT  * FROM utilisateurs";
+			sql = "SELECT  * FROM utilisateurs WHERE role = 'manager'";
 		}
 		
 		if(action.equals("rechercher")) {
@@ -203,7 +201,7 @@ public class ManagerDao {
 			sql = "INSERT INTO utilisateurs(" + sql + " ) VALUES ("+ aremplir + ")";
 		}
 		
-		System.out.println("requette  Utilisateurs "+ sql);
+		System.out.println("requette  Manager "+ sql);
 		return sql;
 	}
 }

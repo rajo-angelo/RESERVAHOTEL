@@ -9,8 +9,20 @@ public class Chambre {
 	private String type;
 	private double prix;
 	private int capacite;
-	private boolean disponibilite;
 	private String description;
+	
+	public Chambre() {
+		
+	}
+	
+	public Chambre(int id, String nom, String type, double prix, int capacite, String description) throws ChambreException {
+		this.setId(id);
+		this.setNom(nom);
+		this.setType(type);
+		this.setCapacite(capacite);
+		this.setPrix(prix);
+		this.setDescription(description);
+	}
 	
 	public void setId(int id) throws ChambreException {
 		if( id<=0 ) throw new ChambreException("l'ID doit etre un entier positive");
@@ -38,14 +50,15 @@ public class Chambre {
 		this.capacite = capacite;
 	}
 	
-	public void setDisponibilite(boolean disponibilite) throws ChambreException {
-		if(this.disponibilite == disponibilite) throw new ChambreException("Le chambre est deja "+ (disponibilite?"disponible":"non disponible"));
-		this.disponibilite = disponibilite;
-	}
 	
 	public void setDescription(String description) throws ChambreException {
 		if(description == null || description.isBlank()) throw new ChambreException("La description de chambre vide non valide !");
 		this.description = description;
+	}
+	
+	public void setType(String type) throws ChambreException {
+		if(type == null || type.isBlank()) throw new ChambreException("Le type de chambre vide non valide !");
+		this.type = type;
 	}
 	
 	public int getId() {
@@ -73,9 +86,6 @@ public class Chambre {
 		return capacite;
 	}
 	
-	public boolean getDisponibilite() {
-		return disponibilite;
-	}
 	
 	public String getDescription() {
 		return description;

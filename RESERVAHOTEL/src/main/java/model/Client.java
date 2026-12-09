@@ -18,6 +18,10 @@ public class Client extends Utilisateur{
 		this.setCommandes(reservations);
 	}
 	
+	public Client(int id, String role, String nom, String email, String mot_de_passe) throws ClientException, UtilisateurException {
+		super(id,role,nom,email,mot_de_passe);
+	}
+	
 	
 	public void setCommandes(ArrayList<Reservation> reservations) throws ClientException{
 		if(reservations == null || reservations.isEmpty()) {

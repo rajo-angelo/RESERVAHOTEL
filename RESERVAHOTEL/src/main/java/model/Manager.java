@@ -15,6 +15,10 @@ public class Manager extends Utilisateur{
 		this.setHotel(hotel);
 	}
 	
+	public Manager(int id, String role, String nom, String email, String mot_de_passe) throws UtilisateurException, ManagerException {
+		super(id,role,nom,email,mot_de_passe);
+	}
+	
 	public void setHotel(Hotel hotel) throws ManagerException {
 		if(hotel == null ) {
 			throw new ManagerException("Aucun hotel trouvé pour le menager ! ");
