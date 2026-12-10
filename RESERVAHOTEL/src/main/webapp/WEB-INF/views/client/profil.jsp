@@ -17,7 +17,9 @@
 		<a href="${pageContext.request.contextPath}/hotel/creer">Creer mon hotel</a>
 	</c:if>
 	<c:if test="${utilisateur.getRole().equals('manager') }">
-		<a href="${pageContext.request.contextPath}/chambre/creer">Consulter mon hotel</a>
+		<a href="${pageContext.request.contextPath}/manager/hotel/creer">Consulter mon hotel</a>
+		<a href="${pageContext.request.contextPath}/manager/chambre/creer">Ajouter un chambre</a>
+		<a href="${pageContext.request.contextPath}/manager/chambre/liste">Voir listen chambre</a>
 	</c:if>
 	
 </body>

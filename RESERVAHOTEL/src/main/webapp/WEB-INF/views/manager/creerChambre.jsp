@@ -9,7 +9,7 @@
 </head>
 <body>
 	<p> <c:out value="${ message }"></c:out> </p>
-	<form action="${pageContext.request.contextPath}/chambre/creer" method="post">
+	<form action="${pageContext.request.contextPath}/manager/chambre/creer" method="post">
 	<label for="nom">Nom</label>
 	<input name="nom" id="nom" value='<c:out value="${chambre.getNom() }"></c:out>'><br>
 	<label for="type">Type</label>

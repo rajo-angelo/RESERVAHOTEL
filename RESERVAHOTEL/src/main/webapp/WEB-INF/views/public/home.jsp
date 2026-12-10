@@ -6,7 +6,7 @@
 <body>
     <p>Connecté : <c:out value="${sessionScope.utilisateurEmail}" /></p>
     <a href="${pageContext.request.contextPath}/utilisateur/profil">Profil</a>
-    <form action="${pageContext.request.contextPath}/utilisateur/logout" method="post">
+    <form action="${pageContext.request.contextPath}/logout" method="post">
 	    <button type="submit">Se déconnecter</button>
     </form>
 </body>

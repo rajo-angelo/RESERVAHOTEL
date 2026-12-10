@@ -1,4 +1,4 @@
-package servlet;
+package servlet.web;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -27,7 +27,7 @@ public class HomeServlet extends HttpServlet {
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		response.sendRedirect(request.getContextPath() + "/home.jsp");
+		request.getRequestDispatcher("WEB-INF/views/public/home.jsp").forward(request, response);;
 	}
 
 	/**

@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 
 import config.ConnexionBd;
+import exception.ChambreException;
 import exception.HotelException;
 import exception.ManagerException;
 import exception.UtilisateurException;
@@ -16,7 +17,7 @@ import model.Utilisateur;
 
 public class ManagerDao {
 	
-	public ArrayList<Manager> tousUtilisateurs() throws SQLException, ManagerException, UtilisateurException{
+	public ArrayList<Manager> tousManager() throws SQLException, ManagerException, UtilisateurException{
 		ArrayList<Manager> liste = new ArrayList<>();
 		Manager manager = new Manager();
 		manager.setRole("manager");
@@ -55,7 +56,7 @@ public class ManagerDao {
 	}
 	
 	
-	public Manager trouver(Manager manager) throws UtilisateurException, SQLException, ManagerException, HotelException {
+	public Manager trouver(Manager manager) throws UtilisateurException, SQLException, ManagerException, HotelException, ChambreException {
 		manager.setRole("manager");
 		HotelDao hoteldao = new HotelDao();
 		String sql = creationRequette(manager,"rechercher");

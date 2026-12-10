@@ -103,7 +103,7 @@ public class ChambreDao {
 			index ++ ;
 		}
 		
-		if(chambre.getCapacite() >= 0 ) {
+		if(chambre.getCapacite() > 0 ) {
 			if(action.equals("rechercher")) ps.setString(index, assigne +chambre.getCapacite()  + assigne);
 			else ps.setInt(index, chambre.getCapacite());
 			index ++ ;

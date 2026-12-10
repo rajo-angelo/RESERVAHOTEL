@@ -8,9 +8,11 @@ import java.util.ArrayList;
 
 
 import config.ConnexionBd;
+import exception.ChambreException;
 import exception.HotelException;
 import exception.ManagerException;
 import exception.UtilisateurException;
+import model.Chambre;
 import model.Hotel;
 import model.Utilisateur;
 
@@ -36,9 +38,11 @@ public class HotelDao {
 	}
 	
 	
-	public Hotel trouver(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException {
+	public Hotel trouver(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException {
 		String sql = creationRequette(hotel,"rechercher");
 		UtilisateurDao utilisateurdao = new UtilisateurDao();
+		ChambreDao chambredao = new ChambreDao();
+		Chambre chambre = new Chambre();
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
@@ -50,6 +54,8 @@ public class HotelDao {
 				utilisateur.setId(idManager);
 				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				chambre.setHotel(hotel);
+				hotel.setChambre(chambredao.rechercher(chambre));
 				return hotel;
 			}
 		}

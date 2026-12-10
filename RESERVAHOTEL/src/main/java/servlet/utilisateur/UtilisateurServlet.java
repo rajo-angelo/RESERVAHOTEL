@@ -1,4 +1,4 @@
-package servlet;
+package servlet.utilisateur;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -67,12 +67,15 @@ public class UtilisateurServlet extends HttpServlet {
 	               
 	        try {
 	        	utilisateur.setId(utilisateurId); 
-				request.setAttribute("utilisateur", utilisateurservice.trouver(utilisateur));
+	        	utilisateur =  utilisateurservice.trouver(utilisateur);
+				request.setAttribute("utilisateur", utilisateur);
 			} catch (UtilisateurException | SQLException e) {
 				// TODO Auto-generated catch block
-				e.printStackTrace();
+				throw new ServletException(e);
 			}
-	        request.getRequestDispatcher("/profil.jsp").forward(request, response);
+	        
+	        request.getRequestDispatcher("/WEB-INF/views/client/profil.jsp").forward(request, response);
+	        System.out.println("Utilisateur : "+ utilisateur.getNom());
 			break;
 			
 			
@@ -144,15 +147,6 @@ public class UtilisateurServlet extends HttpServlet {
 			}
 			break;
 			
-		case "logout":
-	        HttpSession session = request.getSession(false);
-	
-	        if(session !=null){
-	            session.invalidate();
-	        }
-		      
-	        response.sendRedirect(request.getContextPath() + "/login.jsp");
-			break;
 			
 		default:
 	

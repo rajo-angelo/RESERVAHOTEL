@@ -9,7 +9,7 @@
 </head>
 <body>
 	<p> <c:out value="${ message }"></c:out> </p>
-	<form action="${pageContext.request.contextPath}/utilisateur/login" method="post">
+	<form action="${pageContext.request.contextPath}/login" method="post">
 	<label for="email">Email</label>
 	<input name="email" id="email" value='<c:out value="${email }"></c:out>'><br>
 	<label for="motdepasse">Mot de passe</label>
