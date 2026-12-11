@@ -33,9 +33,7 @@ public class UtilisateurService {
         if (utilisateur != null && mot_de_passe != null && BCrypt.checkpw(mot_de_passe, utilisateur.getMotDePasse())) {
             HttpSession session = request.getSession();
             request.changeSessionId();                      // nouvel identifiant de session
-            session.setAttribute("utilisateurId", utilisateur.getId());
-            session.setAttribute("utilisateurEmail", utilisateur.getEmail());
-            session.setAttribute("utilisateurRole", utilisateur.getRole());
+            session.setAttribute("utilisateur", utilisateur);
             session.setMaxInactiveInterval(1 * 60);    // expire après 30 min d'inactivité
         } else {
         	throw new UtilisateurException("Email ou mot de passe incorrect.");

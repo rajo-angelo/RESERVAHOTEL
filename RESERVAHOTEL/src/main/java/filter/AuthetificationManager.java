@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import model.Utilisateur;
 
 import java.io.IOException;
 
@@ -47,7 +48,8 @@ public class AuthetificationManager extends HttpFilter implements Filter {
         HttpServletResponse resp = (HttpServletResponse) response;
 
         HttpSession session = req.getSession(false);
-        boolean connecte = session != null && session.getAttribute("utilisateurId") != null && session.getAttribute("utilisateurRole").equals("manager");
+        Utilisateur utilisateur = (session != null )?( (Utilisateur) session.getAttribute("utilisateur")): null;
+        boolean connecte = session != null && utilisateur != null && utilisateur.getRole().equals("manager");
 
         if (connecte) {
             chain.doFilter(request, response);       // laisse passer vers la servlet

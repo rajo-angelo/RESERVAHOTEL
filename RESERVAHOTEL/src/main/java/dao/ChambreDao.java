@@ -8,8 +8,11 @@ import java.util.ArrayList;
 
 import config.ConnexionBd;
 import exception.ChambreException;
+import exception.HotelException;
+import exception.ManagerException;
 import exception.UtilisateurException;
 import model.Chambre;
+import model.Hotel;
 import model.Utilisateur;
 
 
@@ -29,6 +32,28 @@ public class ChambreDao {
 				chambre = new Chambre(res.getInt("id"),res.getString("nom"), res.getString("type"),res.getDouble("prix"), res.getInt("capacite"),res.getString("description"));
 				liste.add(chambre);
 			}
+		}		
+		return liste;
+	}
+	
+	public ArrayList<Chambre> tousChambreEnDetail() throws SQLException, UtilisateurException, ChambreException, HotelException, ManagerException{
+		ArrayList<Chambre> liste = new ArrayList<>();
+		HotelDao hoteldao = new HotelDao();
+		Chambre chambre = new Chambre();
+		String sql = creationRequette(chambre,"rechercher");
+		Hotel hotel = new Hotel();
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,chambre,"rechercher");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				chambre = new Chambre(res.getInt("id"),res.getString("nom"), res.getString("type"),res.getDouble("prix"), res.getInt("capacite"),res.getString("description"));
+				hotel.setId(res.getInt("id_hotel"));
+				hotel = hoteldao.trouverAvecManager(hotel);
+				chambre.setHotel(hotel);
+				liste.add(chambre);
+			}
 		}
 		
 		return liste;
@@ -45,6 +70,30 @@ public class ChambreDao {
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
 				chambre = new Chambre(res.getInt("id"),res.getString("nom"), res.getString("type"),res.getDouble("prix"), res.getInt("capacite"),res.getString("description"));
+				liste.add(chambre);
+			}
+		}
+		
+		return liste;
+	}
+	
+	
+	
+	public ArrayList<Chambre> rechercherDetail(Chambre chambre) throws SQLException, UtilisateurException, ChambreException, HotelException, ManagerException{
+		ArrayList<Chambre> liste = new ArrayList<>();
+		HotelDao hoteldao = new HotelDao();
+		String sql = creationRequette(chambre,"rechercher");
+		Hotel hotel = new Hotel();
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,chambre,"rechercher");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				chambre = new Chambre(res.getInt("id"),res.getString("nom"), res.getString("type"),res.getDouble("prix"), res.getInt("capacite"),res.getString("description"));
+				hotel.setId(res.getInt("id_hotel"));
+				hotel = hoteldao.trouverAvecManager(hotel);
+				chambre.setHotel(hotel);
 				liste.add(chambre);
 			}
 		}

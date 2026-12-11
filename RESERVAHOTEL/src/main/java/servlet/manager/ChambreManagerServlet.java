@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpSession;
 import model.Chambre;
 import model.Hotel;
 import model.Manager;
+import model.Utilisateur;
 import service.HotelService;
 
 import java.io.IOException;
@@ -146,13 +147,15 @@ public class ChambreManagerServlet extends HttpServlet {
 	
 	
 	private Hotel monHotel(HttpServletRequest request, HttpServletResponse response) throws UtilisateurException, HotelException, ManagerException, SQLException 
- {
+	{
         HttpSession session = request.getSession(false);
-        Integer managerId = (Integer) session.getAttribute("utilisateurId");
+        Utilisateur utilisateur = (Utilisateur) session.getAttribute("utilisateur");
 		Manager manager = new Manager();
 		Hotel hotel = new Hotel();
-		manager.setId(managerId);
+		manager.setId(utilisateur.getId());
 		hotel.setManager(manager);
+		
+		
 		
 		return hotelservice.trouver(hotel);
 	}

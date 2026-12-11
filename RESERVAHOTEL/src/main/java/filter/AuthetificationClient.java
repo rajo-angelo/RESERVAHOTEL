@@ -17,7 +17,7 @@ import java.io.IOException;
 /**
  * Servlet Filter implementation class AuthetificationClient
  */
-@WebFilter(urlPatterns = {"/reservation","/utilisateur/profil","/hotel/creer","/home"})
+@WebFilter(urlPatterns = {"/reservation","/utilisateur/profil","/hotel/creer"})
 public class AuthetificationClient extends HttpFilter implements Filter {
        
     /**
@@ -47,7 +47,7 @@ public class AuthetificationClient extends HttpFilter implements Filter {
         HttpServletResponse resp = (HttpServletResponse) response;
 
         HttpSession session = req.getSession(false);
-        boolean connecte = session != null && session.getAttribute("utilisateurId") != null;
+        boolean connecte = session != null && session.getAttribute("utilisateur") != null;
 
         if (connecte) {
             chain.doFilter(request, response);       // laisse passer vers la servlet

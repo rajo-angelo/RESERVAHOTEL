@@ -1,24 +1,25 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>inscription</title>
-</head>
-<body>
-	<p> <c:out value="${ message }"></c:out> </p>
-	<form action="${pageContext.request.contextPath}/utilisateur/inscription" method="post">
-	<label for="nom">Nom</label>
-	<input name="nom" id="nom" value='<c:out value="${utilisateur.getNom() }"></c:out>'><br>
-	<label for="email">Email</label>
-	<input name="email" id="email" value='<c:out value="${utilisateur.getEmail() }"></c:out>'><br>
-	<label for="motdepasse">Mot de passe</label>
-	<input name="motdepasse" id="motdepasse"><br>
-	<label for="confirme">Confirmation mot de passe</label>
-	<input name="confirme" id="confirme" ><br>
-	<button>Inscrire</button>
-	</form>
-</body>
-</html>
+<c:set var="pageTitle" value="Créer un compte" scope="request"/>
+<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<div class="container">
+  <div class="form-card">
+    <h1>Créer un compte</h1>
+    <p class="muted">Créez un compte pour réserver une chambre.</p>
+    <c:if test="${not empty message}"><div class="alert alert-error" role="alert"><c:out value="${message}"/></div></c:if>
+    <form action="${ctx}/inscription" method="post" data-match>
+      <div class="field"><label for="nom">Nom complet</label>
+        <input id="nom" name="nom" value="<c:out value='${utilisateur.getNom()}'/>" maxlength="100" autocomplete="name" required></div>
+      <div class="field"><label for="email">Email</label>
+        <input id="email" type="email" name="email" value="<c:out value='${utilisateur.getEmail() }'/>" maxlength="150" autocomplete="email" required></div>
+      <div class="field"><label for="motdepasse">Mot de passe </label>
+        <input id="motdepasse" type="password" name="motdepasse"  autocomplete="new-password" required></div>
+      <div class="field"><label for="conf">Confirmer le mot de passe</label>
+        <input id="confirme" type="password" name="confirme"  autocomplete="new-password" required></div>
+      <button class="btn btn-primary" type="submit" style="width:100%">Créer mon compte</button>
+    </form>
+    <p class="mt small">Vous gérez un hôtel ? <a href="${ctx}/partner/register">Créer un compte partenaire</a></p>
+    <p class="small">Déjà inscrit ? <a href="${ctx}/login">Se connecter</a></p>
+  </div>
+</div>
+<%@ include file="/WEB-INF/views/common/footer.jspf" %>

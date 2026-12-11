@@ -1,0 +1,43 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<c:set var="pageTitle" value="Hôtels" scope="request"/>
+<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<div class="container">
+  <h1>Nos hôtels</h1>
+  <form class="search flat" action="${ctx}/hotels" method="get" role="search">
+    <div class="field" style="margin:0"><label for="ville">Ville</label><input id="ville" name="ville" value="<c:out value='${param.ville}'/>"></div>
+    <div class="field" style="margin:0"><label for="arrivee">Arrivée</label><input id="arrivee" type="date" name="arrivee" value="<c:out value='${param.arrivee}'/>"></div>
+    <div class="field" style="margin:0"><label for="depart">Départ</label><input id="depart" type="date" name="depart" value="<c:out value='${param.depart}'/>"></div>
+    <div class="field" style="margin:0"><label for="personnes">Personnes</label><input id="personnes" type="number" name="personnes" min="1" max="20" value="${empty param.personnes ? 1 : param.personnes}"></div>
+    <button class="btn btn-primary" type="submit">Filtrer</button>
+  </form>
+
+  <c:choose>
+    <c:when test="${empty hotels}">
+      <div class="empty">Aucun hôtel ne correspond à votre recherche. Essayez d'autres dates ou une autre ville.</div>
+    </c:when>
+    <c:otherwise>
+      <p class="muted">${hotels.size()} hôtel(s) trouvé(s)</p>
+      <div class="grid">
+        <c:forEach var="h" items="${hotels}">
+          <article class="hotel-card">
+<%--             <a href="${ctx}/hotels/${h.id}?arrivee=${param.arrivee}&amp;depart=${param.depart}&amp;personnes=${param.personnes}" aria-label="Voir ${h.nom}">
+              <c:choose>
+                <c:when test="${not empty h.photoPrincipale}"><img class="thumb" src="${ctx}/uploads/${h.photoPrincipale}" alt="" loading="lazy"></c:when>
+                <c:otherwise><div class="ph"><c:out value="${h.nom.substring(0,1)}"/></div></c:otherwise>
+              </c:choose>
+            </a> --%>
+            <div class="body">
+              <h3><c:out value="${h.getNom()}"/></h3>
+              <span class="muted"><c:out value="${h.getVille()}"/></span>
+              <span class="price">À partir de <fmt:formatNumber value="100000" pattern="#,##0"/> Ar / nuit</span>
+              <a class="btn btn-outline" href="${ctx}/hotels/${h.getId()}?arrivee=${param.arrivee}&amp;depart=${param.depart}&amp;personnes=${param.personnes}">Voir les chambres</a>
+            </div>
+          </article>
+        </c:forEach>
+      </div>
+    </c:otherwise>
+  </c:choose>
+</div>
+<%@ include file="/WEB-INF/views/common/footer.jspf" %>

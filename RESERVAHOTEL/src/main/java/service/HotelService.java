@@ -1,6 +1,7 @@
 package service;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 
 import dao.ChambreDao;
 import dao.HotelDao;
@@ -46,11 +47,21 @@ public class HotelService {
 	public Hotel trouver(Hotel hotel) throws  ManagerException , SQLException{
 		
 		try {
-			return hoteldao.trouver(hotel);
+			return hoteldao.trouverEnDetail(hotel);
 		} catch (UtilisateurException  | HotelException  | ChambreException e) {
 			throw new ManagerException(e.getMessage());
 		} catch (SQLException e) {
 			throw new SQLException(e);
 		}
+	}
+	
+	public ArrayList<Hotel> listeHotels() throws HotelException, SQLException   {
+		try {
+			return hoteldao.tousHotel();
+		} catch ( UtilisateurException e) {
+			// TODO Auto-generated catch block
+			throw new HotelException(e.getMessage());
+		}
+		
 	}
 }

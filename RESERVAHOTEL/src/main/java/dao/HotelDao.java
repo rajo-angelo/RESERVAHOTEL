@@ -38,7 +38,117 @@ public class HotelDao {
 	}
 	
 	
-	public Hotel trouver(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException {
+	public ArrayList<Hotel> tousHotelEnDetail() throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
+		ArrayList<Hotel> liste = new ArrayList<>();
+		Hotel hotel = new Hotel();
+		UtilisateurDao utilisateurdao = new UtilisateurDao();
+		ChambreDao chambredao = new ChambreDao();
+		Chambre chambre = new Chambre();
+		
+		String sql = creationRequette(hotel,"selection");
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"rechercher");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				int idManager = res.getInt("id_manager");
+				Utilisateur utilisateur = new Utilisateur();
+				utilisateur.setId(idManager);
+				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				chambre.setHotel(hotel);
+				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
+				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
+				liste.add(hotel);
+			}
+		}
+		
+		return liste;
+	}
+	
+	
+	
+	
+	public ArrayList<Hotel> rechercherEnDetail(Hotel hotel) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
+		ArrayList<Hotel> liste = new ArrayList<>();
+		UtilisateurDao utilisateurdao = new UtilisateurDao();
+		ChambreDao chambredao = new ChambreDao();
+		Chambre chambre = new Chambre();
+		
+		String sql = creationRequette(hotel,"selection");
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"rechercher");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				int idManager = res.getInt("id_manager");
+				Utilisateur utilisateur = new Utilisateur();
+				utilisateur.setId(idManager);
+				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				chambre.setHotel(hotel);
+				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
+				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
+				liste.add(hotel);
+			}
+		}
+		
+		return liste;
+	}
+	
+	public ArrayList<Hotel> rechercherAvecManager(Hotel hotel) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
+		ArrayList<Hotel> liste = new ArrayList<>();
+		UtilisateurDao utilisateurdao = new UtilisateurDao();
+		
+		String sql = creationRequette(hotel,"selection");
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"rechercher");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				int idManager = res.getInt("id_manager");
+				Utilisateur utilisateur = new Utilisateur();
+				utilisateur.setId(idManager);
+				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+
+				liste.add(hotel);
+			}
+		}
+		
+		return liste;
+	}
+	
+	public ArrayList<Hotel> rechercherAvecChambre(Hotel hotel) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
+		ArrayList<Hotel> liste = new ArrayList<>();
+		ChambreDao chambredao = new ChambreDao();
+		Chambre chambre = new Chambre();
+		
+		String sql = creationRequette(hotel,"selection");
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"rechercher");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				chambre.setHotel(hotel);
+				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
+				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
+				liste.add(hotel);
+			}
+		}
+		
+		return liste;
+	}
+	
+	
+	
+	
+	public Hotel trouverEnDetail(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException {
 		String sql = creationRequette(hotel,"rechercher");
 		UtilisateurDao utilisateurdao = new UtilisateurDao();
 		ChambreDao chambredao = new ChambreDao();
@@ -55,16 +165,79 @@ public class HotelDao {
 				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
 				chambre.setHotel(hotel);
-				hotel.setChambre(chambredao.rechercher(chambre));
+				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
+				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
 				return hotel;
 			}
 		}
 		return null;
 	}
 	
+	public Hotel trouver(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException {
+		String sql = creationRequette(hotel,"rechercher");
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"rechercher");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				return hotel;
+			}
+		}
+		return null;
+	}
+	
+	
+	public Hotel trouverAvecManager(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException {
+		String sql = creationRequette(hotel,"rechercher");
+		UtilisateurDao utilisateurdao = new UtilisateurDao();
+		Chambre chambre = new Chambre();
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"rechercher");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				int idManager = res.getInt("id_manager");
+				Utilisateur utilisateur = new Utilisateur();
+				utilisateur.setId(idManager);
+				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				chambre.setHotel(hotel);
+				return hotel;
+			}
+		}
+		return null;
+	}
+	
+	
+	public Hotel trouverAvecChambre(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException {
+		String sql = creationRequette(hotel,"rechercher");
+		ChambreDao chambredao = new ChambreDao();
+		Chambre chambre = new Chambre();
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"rechercher");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				chambre.setHotel(hotel);
+				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
+				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
+				return hotel;
+			}
+		}
+		return null;
+	}
+	
+	
+	
+	
+	
 	public Hotel trouverParId(int Id) throws UtilisateurException, SQLException, HotelException, ManagerException {
 		String sql = "SELECT * FROM hotels WHERE id = ?";
-		UtilisateurDao utilisateurdao = new UtilisateurDao();
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
@@ -148,8 +321,8 @@ public class HotelDao {
 			index ++ ;
 		}
 		
-		if(hotel.getCle() != null && !hotel.getCle().isBlank()) {
-			ps.setString(index, assigne + hotel.getCle()  + assigne);
+		if(hotel.getStatut() != null && !hotel.getStatut().isBlank()) {
+			ps.setString(index, assigne + hotel.getStatut()  + assigne);
 			index ++ ;
 		}
 		
@@ -213,8 +386,8 @@ public class HotelDao {
 			index ++ ;
 		}
 		
-		if(hotel.getCle() != null && !hotel.getCle().isBlank()) {
-			sql = sql + ( index==0?" ":separation)  + " cle "+ assigne;
+		if(hotel.getStatut() != null && !hotel.getStatut().isBlank()) {
+			sql = sql + ( index==0?" ":separation)  + " statut "+ assigne;
 			index ++ ;
 		}
 		

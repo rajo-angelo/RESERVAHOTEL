@@ -14,19 +14,19 @@ public class Hotel {
 	private String adresse;
 	private String nom;
 	private ArrayList<Chambre> chambres;
-	private String cle;
+	private String statut;
 	
 	public Hotel() {
 		
 	}
 	
-	public Hotel(int id, String nom, String ville, String adresse, String description, String cle) throws HotelException {
+	public Hotel(int id, String nom, String ville, String adresse, String description, String statut) throws HotelException {
 		this.setId(id);
 		this.setNom(nom);
 		this.setVille(ville);
 		this.setDescription(description);
 		this.setAdresse(adresse);
-		this.setCle(cle);
+		this.setCle(statut);
 	}
 	
 	public void setId(int id) throws HotelException{
@@ -44,11 +44,11 @@ public class Hotel {
 		this.nom = nom;
 	}
 	
-	public void setCle(String cle) throws HotelException{
-		if(cle == null || cle.isBlank()) {
-			throw new HotelException("Cle de l'hotel ne peut pas être vide");
+	public void setCle(String statut) throws HotelException{
+		if(statut == null || statut.isBlank()) {
+			throw new HotelException("La statut de l'hotel ne peut pas être vide");
 		}
-		this.cle = cle;
+		this.statut = statut;
 	}
 	
 	public void setVille(String ville) throws HotelException{
@@ -108,8 +108,8 @@ public class Hotel {
 		return chambres;
 	}
 	
-	public String getCle() {
-		return cle;
+	public String getStatut() {
+		return statut;
 	}
 	
 	public String getAdresse() {

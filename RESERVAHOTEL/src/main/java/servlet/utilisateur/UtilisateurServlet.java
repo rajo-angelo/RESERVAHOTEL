@@ -44,7 +44,7 @@ public class UtilisateurServlet extends HttpServlet {
 		
 		String pathInfo = request.getPathInfo();
 		if(pathInfo =="" || pathInfo=="/") {
-			response.sendRedirect(request.getContextPath()+"/profil/profil");
+			response.sendRedirect(request.getContextPath()+"/home");
 			
 			return;
 		}
@@ -52,7 +52,7 @@ public class UtilisateurServlet extends HttpServlet {
 		String[] segments = pathInfo.split("/");
 		
 		if(segments.length <2) {
-			response.sendRedirect(request.getContextPath() + "/client/liste");
+			response.sendRedirect(request.getContextPath() + "/home");
 			return ;
 		}
 		
@@ -62,11 +62,10 @@ public class UtilisateurServlet extends HttpServlet {
 	        HttpServletRequest req = (HttpServletRequest) request;
 
 	        HttpSession session = req.getSession(false);
-	        Utilisateur utilisateur = new Utilisateur();
-	        Integer utilisateurId = (Integer) session.getAttribute("utilisateurId");
+
+	        Utilisateur utilisateur = (Utilisateur) session.getAttribute("utilisateur");
 	               
 	        try {
-	        	utilisateur.setId(utilisateurId); 
 	        	utilisateur =  utilisateurservice.trouver(utilisateur);
 				request.setAttribute("utilisateur", utilisateur);
 			} catch (UtilisateurException | SQLException e) {
@@ -75,12 +74,11 @@ public class UtilisateurServlet extends HttpServlet {
 			}
 	        
 	        request.getRequestDispatcher("/WEB-INF/views/client/profil.jsp").forward(request, response);
-	        System.out.println("Utilisateur : "+ utilisateur.getNom());
+
 			break;
 			
 			
-
-			
+						
 		default:
 	
 			break;
@@ -96,7 +94,7 @@ public class UtilisateurServlet extends HttpServlet {
 		
 		
 		String pathInfo = request.getPathInfo();
-		System.out.println("Ato avec "+ pathInfo);
+		
 		if(pathInfo =="" || pathInfo=="/") {
 			response.sendRedirect(request.getContextPath()+"/");
 			
@@ -110,21 +108,21 @@ public class UtilisateurServlet extends HttpServlet {
 			return ;
 		}
 		
-		switch(segments[1]) {
-		
-		case "inscription":
-			Utilisateur utilisateur = new Utilisateur();
-			
+		Utilisateur utilisateur = new Utilisateur();
+		switch(segments[1]) {	
+		case "inscription":	
+			utilisateur = new Utilisateur();
 			try {
 				utilisateur.setNom(request.getParameter("nom"));
 				utilisateur.setEmail(request.getParameter("email"));
 				utilisateur.setMotDePasse(request.getParameter("motdepasse"));
 				utilisateurservice.inscrire(utilisateur, request.getParameter("confirme"));
+				response.sendRedirect(request.getContextPath() + "/login");
 			} catch (UtilisateurException e) {
 				// TODO Auto-generated catch block
 				request.setAttribute("utilisateur", utilisateur);
 				request.setAttribute("message", e.getMessage());
-				request.getRequestDispatcher("/inscription.jsp").forward(request, response);
+				request.getRequestDispatcher("/WEB-INF/views/public/inscription.jsp").forward(request, response);
 			} catch (SQLException e) {
 				// TODO Auto-generated catch block
 				throw new ServletException(e);
@@ -132,20 +130,28 @@ public class UtilisateurServlet extends HttpServlet {
 			break;
 			
 			
-		case "login":
+		case "modifier":
+			utilisateur = new Utilisateur();
+			
 			try {
-				utilisateurservice.login(request, response, request.getParameter("email"), request.getParameter("motdepasse"));
-				response.sendRedirect(request.getContextPath() + "/home.jsp");
+				utilisateur.setId(Integer.parseInt(request.getParameter("id")));
+				utilisateur.setNom(request.getParameter("nom"));
+				utilisateur.setEmail(request.getParameter("email"));
+				utilisateur.setMotDePasse(request.getParameter("motdepasse"));
+				utilisateurservice.inscrire(utilisateur, request.getParameter("confirme"));
+				response.sendRedirect(request.getContextPath() + "/client/profil");
 			} catch (UtilisateurException e) {
 				// TODO Auto-generated catch block
+				request.setAttribute("utilisateur", utilisateur);
 				request.setAttribute("message", e.getMessage());
-				request.setAttribute("email", request.getParameter("email"));
-				request.getRequestDispatcher("/login.jsp").forward(request, response);
+				request.getRequestDispatcher("/WEB-INF/views/public/inscription.jsp").forward(request, response);
 			} catch (SQLException e) {
 				// TODO Auto-generated catch block
 				throw new ServletException(e);
 			}
 			break;
+			
+		
 			
 			
 		default:

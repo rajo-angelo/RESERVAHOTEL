@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpSession;
 import model.Chambre;
 import model.Hotel;
 import model.Manager;
+import model.Utilisateur;
 import service.ChambreService;
 
 import java.io.IOException;
@@ -76,7 +77,8 @@ public class ChambreServlet extends HttpServlet {
 		request.setCharacterEncoding("UTF-8");
 		
         HttpSession session = request.getSession(false);
-        Integer managerId = (Integer) session.getAttribute("utilisateurId");
+        Utilisateur utilisateur =  (Utilisateur) session.getAttribute("utilisateur");
+        Integer managerId = utilisateur.getId();
 		
 		String pathInfo = request.getPathInfo();
 		

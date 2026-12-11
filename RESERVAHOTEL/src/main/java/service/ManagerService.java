@@ -3,6 +3,7 @@ package service;
 import java.sql.SQLException;
 
 import dao.ManagerDao;
+import exception.ChambreException;
 import exception.HotelException;
 import exception.ManagerException;
 import exception.UtilisateurException;
@@ -15,7 +16,7 @@ public class ManagerService {
 	public Manager trouver(Manager manager) throws ManagerException, SQLException {
 		try {
 			return managerdao.trouver(manager);
-		} catch (UtilisateurException | HotelException e) {
+		} catch (UtilisateurException | HotelException | ChambreException e) {
 			// TODO Auto-generated catch block
 			throw new ManagerException(e.getMessage());
 		}

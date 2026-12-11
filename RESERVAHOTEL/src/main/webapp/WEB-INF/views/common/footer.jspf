@@ -1,0 +1,10 @@
+</main>
+<footer>
+  <div class="footer-in">
+    <span>&copy; 2026 RESERVAHOTEL. Réservez votre séjour à Madagascar.</span>
+    <span><a href="${ctx}/hotels">Hôtels</a> &nbsp; <a href="${ctx}/partner/register">Inscrire mon hôtel</a></span>
+  </div>
+</footer>
+<script src="${ctx}/assets/js/main.js"></script>
+</body>
+</html>

@@ -1,27 +1,33 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>chambre - creation</title>
-</head>
-<body>
-	<p> <c:out value="${ message }"></c:out> </p>
-	<form action="${pageContext.request.contextPath}/manager/chambre/creer" method="post">
-	<label for="nom">Nom</label>
-	<input name="nom" id="nom" value='<c:out value="${chambre.getNom() }"></c:out>'><br>
-	<label for="type">Type</label>
-	<input name="type" id="type" value='<c:out value="${chambre.getType() }"></c:out>'><br>
-	<label for="capacite">Capacite </label>
-	<input name="capacite" id="capacite" value='<c:out value="${chambre.getCapacite() }"></c:out>'><br>
-	<label for="prix">Prix par heurs </label>
-	<input name="prix" id="prix" value='<c:out value="${chambre.getPrix() }"></c:out>'><br>
-	<label for="description">Description </label>
-	<textarea id="description" name="description" rows="5" cols="40" placeholder="Écrivez ici..."><c:out value="${chambre.getDescription() }"></c:out></textarea>
-
-	<button>Creer</button>
-	</form>
-</body>
-</html>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<c:set var="pageTitle" value="Chambre" scope="request"/>
+<c:set var="activeMenu" value="rooms" scope="request"/>
+<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<%@ include file="/WEB-INF/views/common/manager-sidebar.jspf" %>
+<h1>${empty chambre ? 'Ajouter une chambre' : 'Modifier la chambre'}</h1>
+<c:if test="${not empty message}"><div class="alert alert-error" role="alert"><c:out value="${message}"/></div></c:if>
+<div class="form-card wide" style="margin:0">
+  <form action="${ctx}/manager/chambre/creer" method="post">
+    <c:if test="${not empty chambre}"><input type="hidden" name="id" value="${room.id}"></c:if>
+    <div class="two">
+      <div class="field"><label for="nom">Nom ou numéro</label><input id="nom" name="nom" value="<c:out value='${chambre.getNom()}'/>" maxlength="100" required></div>
+      <div class="field"><label for="type">Type</label>
+        <input id="type" name="type" list="types" value="<c:out value='${chambre.getType()}'/>" maxlength="50" placeholder="Simple, Double, Suite...">
+        <datalist id="types"><option>Simple</option><option>Double</option><option>Twin</option><option>Familiale</option><option>Suite</option></datalist></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="prix">Prix par heur (Ar)</label><input id="prix" type="number" name="prix" min="0" step="1000" value="${room.getPrix()}" required></div>
+      <div class="field"><label for="cap">Capacité (personnes)</label><input id="cap" type="number" name="capacite" min="1" max="20" value="${empty chambre ? 2 : chambre.getCapacite()}" required></div>
+    </div>
+    <div class="field"><label for="desc">Description</label><textarea id="desc" name="description"><c:out value="${chambre.getDescription()}"/></textarea></div>
+    <label class="checkline"><input type="checkbox" name="active" value="true" ${empty chambre || chambre.getStatut ? 'checked' : ''}> Chambre disponible à la réservation</label>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Enregistrer</button>
+      <a class="btn btn-outline" href="${ctx}/manager/chambre">Annuler</a>
+    </div>
+  </form>
+</div>
+</section>
+</div>
+<%@ include file="/WEB-INF/views/common/footer.jspf" %>

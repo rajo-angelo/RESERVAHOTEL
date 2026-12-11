@@ -1,0 +1,65 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<c:set var="pageTitle" value="${hotel.nom}" scope="request"/>
+<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<div class="container">
+  <c:if test="${hotel.getStatut() != 'valide'}">
+    <div class="alert alert-info">Cet hôtel n'est pas encore visible du public. Vous le voyez parce que vous en êtes le gestionnaire ou l'administrateur.</div>
+  </c:if>
+  <h1><c:out value="${hotel.getNom()}"/></h1>
+  <p class="muted"><c:out value="${hotel.getAdresse()}"/>, <c:out value="${hotel.getVille()}"/>
+    <%-- <c:if test="${not empty hotel.telephone}"> - Tél. <c:out value="${hotel.telephone}"/></c:if></p> --%>
+
+<%--   <div class="gallery">
+    <c:choose>
+      <c:when test="${not empty photos}">
+        <img src="${ctx}/uploads/${photos[0].chemin}" alt="Photo principale de ${hotel.nom}">
+        <div class="side">
+          <c:forEach var="p" items="${photos}" begin="1" end="2">
+            <img src="${ctx}/uploads/${p.chemin}" alt="" loading="lazy">
+          </c:forEach>
+        </div>
+      </c:when>
+      <c:otherwise><div class="ph"><c:out value="${hotel.nom.substring(0,1)}"/></div></c:otherwise>
+    </c:choose>
+  </div> --%>
+
+  <h2>À propos</h2>
+  <p><c:out value="${hotel.getDescription()}"/></p>
+
+  <h2 class="mt">Chambres</h2>
+  <form class="search flat" action="${ctx}/hotels/${hotel.getId()}" method="get">
+    <div class="field" style="margin:0"><label for="arrivee">Arrivée</label><input id="arrivee" type="date" name="arrivee" value="<c:out value='${param.arrivee}'/>"></div>
+    <div class="field" style="margin:0"><label for="depart">Départ</label><input id="depart" type="date" name="depart" value="<c:out value='${param.depart}'/>"></div>
+    <div class="field" style="margin:0"><label for="personnes">Personnes</label><input id="personnes" type="number" name="personnes" min="1" max="20" value="${empty param.personnes ? 1 : param.personnes}"></div>
+    <span></span>
+    <button class="btn btn-primary" type="submit">Voir la disponibilité</button>
+  </form>
+
+  <c:choose>
+    <c:when test="${empty hotel.getChambres()}">
+      <div class="empty">Aucune chambre disponible pour ces critères.</div>
+    </c:when>
+    <c:otherwise>
+      <c:forEach var="c" items="${hotel.getChambres()}">
+        <article class="room">
+<%--           <c:choose>
+            <c:when test="${not empty r.photoPrincipale}"><img class="thumb" src="${ctx}/uploads/${r.photoPrincipale}" alt="" loading="lazy"></c:when>
+            <c:otherwise><div class="ph"><c:out value="${r.nom.substring(0,1)}"/></div></c:otherwise>
+          </c:choose> --%>
+          <div>
+            <h3><c:out value="${chambre.getNom()}"/></h3>
+            <p class="muted small"><c:out value="${c.getType()}"/> - jusqu'à ${c.getCapacite()} personne(s)</p>
+            <p><c:out value="${c.getDescription()}"/></p>
+          </div>
+          <div>
+            <div class="price"><fmt:formatNumber value="${c.getPrix()}" pattern="#,##0"/> Ar<span class="muted small"> / nuit</span></div>
+            <a class="btn btn-primary mt" href="${ctx}/reservation/creer?roomId=${c.getId()}&amp;arrivee=${param.arrivee}&amp;depart=${param.depart}&amp;personnes=${param.personnes}">Réserver</a>
+          </div>
+        </article>
+      </c:forEach>
+    </c:otherwise>
+  </c:choose>
+</div>
+<%@ include file="/WEB-INF/views/common/footer.jspf" %>

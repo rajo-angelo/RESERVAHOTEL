@@ -5,7 +5,12 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import service.HotelService;
+
 import java.io.IOException;
+import java.sql.SQLException;
+
+import exception.HotelException;
 
 /**
  * Servlet implementation class HomeServlet
@@ -14,6 +19,7 @@ import java.io.IOException;
 public class HomeServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
        
+	private final HotelService hotelservice = new HotelService();
     /**
      * @see HttpServlet#HttpServlet()
      */
@@ -27,7 +33,18 @@ public class HomeServlet extends HttpServlet {
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		request.getRequestDispatcher("WEB-INF/views/public/home.jsp").forward(request, response);;
+		try {
+			request.setAttribute("hotels", hotelservice.listeHotels());
+			
+		} catch (HotelException e) {
+			// TODO Auto-generated catch block
+			request.setAttribute("message", e.getMessage());
+		} catch( SQLException e) {
+			throw new ServletException(e);
+		}
+
+		request.getRequestDispatcher("WEB-INF/views/public/home.jsp").forward(request, response);
+
 	}
 
 	/**

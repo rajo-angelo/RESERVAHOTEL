@@ -1,0 +1,54 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<c:set var="pageTitle" value="Tableau de bord" scope="request"/>
+<c:set var="activeMenu" value="dashboard" scope="request"/>
+<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<%@ include file="/WEB-INF/views/common/manager-sidebar.jspf" %>
+<h1><c:out value="${hotel.getNom()}"/> <span class="badge badge-${hotel.getStatut()}"></span></h1>
+<c:if test="${hotel.getStatut() == 'en_attente'}">
+  <div class="alert alert-info">Votre hôtel est en cours de vérification. Vous pouvez déjà ajouter vos chambres et vos photos. Les clients le verront après validation.</div>
+</c:if>
+<div class="stats">
+  <div class="stat"><div class="muted small">Demandes à traiter</div><div class="n">${nbEnAttente}</div></div>
+  <div class="stat"><div class="muted small">Chambres occupées aujourd'hui</div><div class="n">${nbOccupees} / ${nbChambres}</div></div>
+  <div class="stat"><div class="muted small">Revenus du mois</div><div class="n"><fmt:formatNumber value="${revenusMois}" pattern="#,##0"/> Ar</div></div>
+</div>
+
+<h2>Réservations à traiter</h2>
+<c:choose>
+  <c:when test="${empty enAttente}"><div class="empty">Aucune demande en attente.</div></c:when>
+  <c:otherwise>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Client</th><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Prix</th><th></th></tr></thead>
+      <tbody>
+      <c:forEach var="b" items="${enAttente}">
+        <tr>
+          <td><c:out value="${b.clientNom}"/></td><td><c:out value="${b.chambreNom}"/></td>
+          <td>${b.dateArrivee}</td><td>${b.dateDepart}</td>
+          <td><fmt:formatNumber value="${b.prixTotal}" pattern="#,##0"/> Ar</td>
+          <td class="right">
+            <form action="${ctx}/manager/reservation/${b.id}/confirm" method="post"><button class="btn btn-primary btn-sm" type="submit">Confirmer</button></form>
+            <form action="${ctx}/manager/reservation/${b.id}/refuse" method="post" data-confirm="Refuser cette demande ?"><button class="btn btn-danger btn-sm" type="submit">Refuser</button></form>
+          </td>
+        </tr>
+      </c:forEach>
+      </tbody>
+    </table></div>
+  </c:otherwise>
+</c:choose>
+
+<h2 class="mt">Arrivées du jour</h2>
+<c:choose>
+  <c:when test="${empty arrivees}"><div class="empty">Aucune arrivée prévue aujourd'hui.</div></c:when>
+  <c:otherwise>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Client</th><th>Chambre</th><th>Départ</th><th>Personnes</th></tr></thead>
+      <tbody><c:forEach var="b" items="${arrivees}">
+        <tr><td><c:out value="${b.clientNom}"/></td><td><c:out value="${b.chambreNom}"/></td><td>${b.dateDepart}</td><td>${b.nbPersonnes}</td></tr>
+      </c:forEach></tbody>
+    </table></div>
+  </c:otherwise>
+</c:choose>
+</section></div>
+<%@ include file="/WEB-INF/views/common/footer.jspf" %>
