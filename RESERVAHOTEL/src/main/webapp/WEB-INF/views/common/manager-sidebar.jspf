@@ -5,6 +5,6 @@
   <a href="${ctx}/manager/rooms" class="${activeMenu == 'rooms' ? 'active' : ''}">Mes chambres</a>
   <a href="${ctx}/manager/photos" class="${activeMenu == 'photos' ? 'active' : ''}">Photos</a>
   <a href="${ctx}/manager/bookings" class="${activeMenu == 'bookings' ? 'active' : ''}">Réservations</a>
-  <a href="${ctx}/profil">Mon profil</a>
+  <a href="${ctx}/utilisateur/profil">Mon profil</a>
 </aside>
 <section class="manager-content">

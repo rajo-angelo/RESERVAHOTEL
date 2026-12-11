@@ -21,7 +21,7 @@
           <c:if test="${sessionScope.utilisateur.getRole() == 'client'}"><a href="${ctx}/my-bookings">Mes réservations</a></c:if>
           <c:if test="${sessionScope.utilisateur.getRole() == 'manager'}"><a href="${ctx}/manager/dashboard">Mon espace</a></c:if>
           <c:if test="${sessionScope.utilisateur.getRole() == 'admin'}"><a href="${ctx}/admin/dashboard">Administration</a></c:if>
-          <a href="${ctx}/utilisateur/bprofil"><c:out value="${sessionScope.utilisateur.getNom()}"/></a>
+          <a href="${ctx}/utilisateur/profil"><c:out value="${sessionScope.utilisateur.getNom()}"/></a>
           <form action="${ctx}/logout" method="post"><button class="linkbtn" type="submit">Déconnexion</button></form>
         </c:when>
         <c:otherwise>

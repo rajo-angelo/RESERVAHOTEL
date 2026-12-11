@@ -26,17 +26,16 @@ public class Reservation {
         this.status = "en_attente";
     }
 
-    public Reservation(int id, Client client, Chambre chambre, String date_depart, int durree, String status) throws ReservationException {
+    public Reservation(int id,String date_reservation, String date_depart, int durree, String status) throws ReservationException {
         this.setId(id);
-        this.setClient(client);
-        this.setChambre(chambre);
         this.date_reservation = LocalDateTime.now(); 
+        this.setDateReservation(date_reservation);
         this.setDateDepart(date_depart);
         this.setDurree(durree);
         this.setStatus(status);
     }
 
-    // --- ID ---
+
     public int getId() {
         return id;
     }

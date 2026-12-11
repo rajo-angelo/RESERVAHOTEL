@@ -101,6 +101,28 @@ public class ChambreDao {
 		return liste;
 	}
 	
+	public Chambre trouverDetail(Chambre chambre) throws SQLException, UtilisateurException, ChambreException, HotelException, ManagerException{
+		ArrayList<Chambre> liste = new ArrayList<>();
+		HotelDao hoteldao = new HotelDao();
+		String sql = creationRequette(chambre,"rechercher");
+		Hotel hotel = new Hotel();
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,chambre,"rechercher");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				chambre = new Chambre(res.getInt("id"),res.getString("nom"), res.getString("type"),res.getDouble("prix"), res.getInt("capacite"),res.getString("description"));
+				hotel.setId(res.getInt("id_hotel"));
+				hotel = hoteldao.trouverAvecManager(hotel);
+				chambre.setHotel(hotel);
+				return chambre;
+			}
+		}
+		
+		return null;
+	}
+	
 	public void ajouter(Chambre chambre) throws SQLException, UtilisateurException, ChambreException{
 		String sql = creationRequette(chambre,"ajouter");
 		
