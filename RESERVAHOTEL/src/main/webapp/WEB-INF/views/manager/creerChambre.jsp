@@ -9,7 +9,7 @@
 <c:if test="${not empty message}"><div class="alert alert-error" role="alert"><c:out value="${message}"/></div></c:if>
 <div class="form-card wide" style="margin:0">
   <form action="${ctx}/manager/chambre/creer" method="post">
-    <c:if test="${not empty chambre}"><input type="hidden" name="id" value="${room.id}"></c:if>
+    <c:if test="${not empty chambre}"><input type="hidden" name="id" value="${chambre.getId()}"></c:if>
     <div class="two">
       <div class="field"><label for="nom">Nom ou numéro</label><input id="nom" name="nom" value="<c:out value='${chambre.getNom()}'/>" maxlength="100" required></div>
       <div class="field"><label for="type">Type</label>
@@ -17,7 +17,7 @@
         <datalist id="types"><option>Simple</option><option>Double</option><option>Twin</option><option>Familiale</option><option>Suite</option></datalist></div>
     </div>
     <div class="two">
-      <div class="field"><label for="prix">Prix par heur (Ar)</label><input id="prix" type="number" name="prix" min="0" step="1000" value="${room.getPrix()}" required></div>
+      <div class="field"><label for="prix">Prix par heur (Ar)</label><input id="prix" type="number" name="prix" min="0" step="1000" value="${chambre.getPrix()}" required></div>
       <div class="field"><label for="cap">Capacité (personnes)</label><input id="cap" type="number" name="capacite" min="1" max="20" value="${empty chambre ? 2 : chambre.getCapacite()}" required></div>
     </div>
     <div class="field"><label for="desc">Description</label><textarea id="desc" name="description"><c:out value="${chambre.getDescription()}"/></textarea></div>

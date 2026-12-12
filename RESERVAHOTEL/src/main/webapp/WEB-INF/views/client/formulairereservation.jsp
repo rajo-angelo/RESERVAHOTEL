@@ -7,7 +7,7 @@
   <div class="form-card wide">
     <h1>Réserver une chambre</h1>
     <div class="summary"><dl>
-      <dt>Hôtel</dt><dd><c:out value="${reservation.getChambre().gethotel().getNom()}"/>, <c:out value="${reservation.getChambre().gethotel().getVille()}"/></dd>
+      <dt>Hôtel</dt><dd><c:out value="${reservation.getChambre().getHotel().getNom()}"/>, <c:out value="${reservation.getChambre().getHotel().getVille()}"/></dd>
       <dt>Chambre</dt><dd><c:out value="${reservation.getChambre().getNom()}"/> (<c:out value="${reservation.getChambre().getType()}"/>)</dd>
       <dt>Capacité</dt><dd>${reservation.getChambre().getCapacite()} personne(s)</dd>
       <dt>Prix</dt><dd><fmt:formatNumber value="${reservation.getChambre().getPrix()}" pattern="#,##0"/> Ar / heur</dd>
@@ -26,7 +26,7 @@
       <p class="muted small">Votre demande sera en attente jusqu'à la confirmation de l'hôtel.</p>
       <div class="btn-row">
         <button class="btn btn-primary" type="submit">Envoyer la demande</button>
-        <a class="btn btn-outline" href="${ctx}/hotels/?idHotel=${reservation.getChambre().gethotel().getId()}">Retour</a>
+        <a class="btn btn-outline" href="${ctx}/hotels/?idHotel=${reservation.getChambre().getHotel().getId()}">Retour</a>
       </div>
     </form>
   </div>

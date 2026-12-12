@@ -21,13 +21,16 @@ public class Reservation {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     public Reservation() {
-      
         this.date_reservation = LocalDateTime.now();
         this.statut = "en_attente";
     }
     
     public Reservation(Client client) throws ReservationException {
     	this.setClient(client);
+    }
+    
+    public Reservation(Chambre chambre) throws ReservationException {
+    	this.setChambre(chambre);
     }
 
     public Reservation(int id,String date_reservation, String date_depart, String date_expiration, String statut, double prix_total) throws ReservationException {

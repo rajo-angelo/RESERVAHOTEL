@@ -16,6 +16,7 @@ import exception.ReservationException;
 import exception.UtilisateurException;
 import model.Chambre;
 import model.Client;
+import model.Hotel;
 import model.Reservation;
 
 public class ReservationDao {
@@ -90,6 +91,38 @@ public class ReservationDao {
 				chambre.setId(res.getInt("id_chambre"));
 				reservation = remplirReservation(res);				
 				reservation.setChambre(chambredao.trouverDetail(chambre));	
+				liste.add(reservation);
+			}
+
+		}
+		
+		return liste;
+	}
+	
+	
+	
+	public ArrayList<Reservation> rechercherAvecChambreDeHotel(Reservation reservation) throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException{
+		ArrayList<Reservation> liste = new ArrayList<>();
+		
+		ChambreDao chambredao = new ChambreDao();
+		Chambre chambre = new Chambre();
+		Hotel hotel = new Hotel();
+		String sql = creationRequette(reservation,"rechercher");
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+			preparationRequette(ps, reservation,"rechercher");
+			ResultSet res = ps.executeQuery();
+			chambre.setHotel(reservation.getChambre().getHotel());
+			System.out.println("mandeha ny rechercher ");
+			while (res.next()) {
+				System.out.println("mandeha ny rechercher ");
+//				chambre.setId(res.getInt("id_chambre"));
+				reservation = remplirReservation(res);
+//				chambre = chambredao.trouverDetail(chambre);
+//				System.out.println(chambre);
+//				if(chambre == null) continue;
+//				reservation.setChambre(chambre);	
 				liste.add(reservation);
 			}
 

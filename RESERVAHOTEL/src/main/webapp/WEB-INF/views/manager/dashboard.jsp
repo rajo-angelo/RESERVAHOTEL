@@ -24,12 +24,12 @@
       <tbody>
       <c:forEach var="b" items="${enAttente}">
         <tr>
-          <td><c:out value="${b.clientNom}"/></td><td><c:out value="${b.chambreNom}"/></td>
-          <td>${b.dateArrivee}</td><td>${b.dateDepart}</td>
-          <td><fmt:formatNumber value="${b.prixTotal}" pattern="#,##0"/> Ar</td>
+          <td><c:out value="${b.getClient().getNom()}"/></td><td><c:out value="${b.getChambre().getNom()}"/></td>
+          <td>${b.getDateExpiration()}</td><td>${b.dateDepart}</td>
+          <td><fmt:formatNumber value="${b.getPrixTotal()}" pattern="#,##0"/> Ar</td>
           <td class="right">
-            <form action="${ctx}/manager/reservation/${b.id}/confirm" method="post"><button class="btn btn-primary btn-sm" type="submit">Confirmer</button></form>
-            <form action="${ctx}/manager/reservation/${b.id}/refuse" method="post" data-confirm="Refuser cette demande ?"><button class="btn btn-danger btn-sm" type="submit">Refuser</button></form>
+            <form action="${ctx}/manager/reservation/${b.getId()}/confirm" method="post"><button class="btn btn-primary btn-sm" type="submit">Confirmer</button></form>
+            <form action="${ctx}/manager/reservation/${b.getId()}/refuse" method="post" data-confirm="Refuser cette demande ?"><button class="btn btn-danger btn-sm" type="submit">Refuser</button></form>
           </td>
         </tr>
       </c:forEach>

@@ -11,13 +11,13 @@
     </c:when>
     <c:otherwise>
       <div class="table-wrap"><table>
-        <thead><tr><th>Hôtel</th><th>Chambre</th><th>Départ </th><th>Arrivée</th><th>Total</th><th>Statut</th><th></th></tr></thead>
+        <thead><tr><th>Hôtel</th><th>Chambre</th><th>Départ </th><th>Arrivée</th><th>Durrée</th><th>Total</th><th>Statut</th><th></th></tr></thead>
         <tbody>
         <c:forEach var="r" items="${reservations}">
           <tr>
             <td><c:out value="${r.getChambre().getHotel().getNom()}"/></td>
             <td><c:out value="${r.getChambre().getNom()}"/></td>
-            <td>${b.getDateDepart()}</td><td>${r.getDateExpiration()}</td>
+            <td>${r.getDateDepart()}</td><td>${r.getDateExpiration()}</td><td>${r.getDurree()}</td>
             <td><fmt:formatNumber value="${r.getPrixTotal()}" pattern="#,##0"/> Ar</td>
             <td><span class="badge badge-${r.getStatut()}"></span></td>
             <td class="right">

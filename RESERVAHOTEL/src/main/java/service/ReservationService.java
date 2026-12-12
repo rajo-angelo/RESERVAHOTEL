@@ -13,6 +13,7 @@ import exception.ReservationException;
 import exception.UtilisateurException;
 import model.Chambre;
 import model.Client;
+import model.Hotel;
 import model.Reservation;
 
 public class ReservationService {
@@ -56,6 +57,51 @@ public class ReservationService {
 		try {
 			Reservation reservation = new Reservation(client);
 			return reservationdao.rechercherAvecChambre(reservation);
+		} catch (  UtilisateurException | ChambreException | HotelException
+				| ManagerException e) {
+			// TODO Auto-generated catch block
+			throw new ReservationException(e.getMessage());
+		}
+	}
+	
+	
+	public ArrayList<Reservation> listeReservatonDansHotel(Hotel hotel) throws ReservationException , SQLException{
+		
+		try {
+			Chambre chambre = new Chambre();
+			chambre.setHotel(hotel);
+			Reservation reservation = new Reservation(chambre);
+			return reservationdao.rechercherAvecChambreDeHotel(reservation);
+		} catch (  UtilisateurException | ChambreException | HotelException
+				| ManagerException e) {
+			// TODO Auto-generated catch block
+			throw new ReservationException(e.getMessage());
+		}
+	}
+	
+	public ArrayList<Reservation> listeReservatonEnAttentDansHotel(Hotel hotel) throws ReservationException , SQLException{
+		
+		try {
+			Chambre chambre = new Chambre();
+			chambre.setHotel(hotel);
+			Reservation reservation = new Reservation(chambre);
+			reservation.setStatut("en_attent");
+			return reservationdao.rechercherAvecChambreDeHotel(reservation);
+		} catch (  UtilisateurException | ChambreException | HotelException
+				| ManagerException e) {
+			// TODO Auto-generated catch block
+			throw new ReservationException(e.getMessage());
+		}
+	}
+	
+	public ArrayList<Reservation> listeReservatonConfirmerDansHotel(Hotel hotel) throws ReservationException , SQLException{
+		
+		try {
+			Chambre chambre = new Chambre();
+			chambre.setHotel(hotel);
+			Reservation reservation = new Reservation(chambre);
+			reservation.setStatut("confirme");
+			return reservationdao.rechercherAvecChambreDeHotel(reservation);
 		} catch (  UtilisateurException | ChambreException | HotelException
 				| ManagerException e) {
 			// TODO Auto-generated catch block

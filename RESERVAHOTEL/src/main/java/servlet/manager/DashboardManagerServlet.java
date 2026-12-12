@@ -10,12 +10,14 @@ import model.Hotel;
 import model.Manager;
 import model.Utilisateur;
 import service.HotelService;
+import service.ReservationService;
 
 import java.io.IOException;
 import java.sql.SQLException;
 
 import exception.HotelException;
 import exception.ManagerException;
+import exception.ReservationException;
 import exception.UtilisateurException;
 
 /**
@@ -26,6 +28,7 @@ public class DashboardManagerServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
        
 	private final HotelService hotelservice = new HotelService();
+	private final ReservationService reservationservice = new ReservationService();
     /**
      * @see HttpServlet#HttpServlet()
      */
@@ -40,9 +43,11 @@ public class DashboardManagerServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
 		try {
-			request.setAttribute("hotel", monHotel(request,response));
+			Hotel hotel = monHotel(request,response);
+			request.setAttribute("hotel", hotel);
+			request.setAttribute("listereservations", reservationservice.listeReservatonEnAttentDansHotel(hotel));
 			request.getRequestDispatcher("/WEB-INF/views/manager/dashboard.jsp").forward(request, response);
-		} catch (UtilisateurException | HotelException | ManagerException | SQLException e) {
+		} catch (UtilisateurException | HotelException | ManagerException | SQLException | ReservationException e) {
 			// TODO Auto-generated catch block
 			throw new ServletException(e);
 		}
