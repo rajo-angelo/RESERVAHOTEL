@@ -17,7 +17,7 @@ import java.io.IOException;
 /**
  * Servlet Filter implementation class AuthetificationClient
  */
-@WebFilter(urlPatterns = {"/reservation","/utilisateur/profil","/hotel/creer"})
+@WebFilter(urlPatterns = {"/reservation/*","/utilisateur/profil","/hotel/creer","/client/*"})
 public class AuthetificationClient extends HttpFilter implements Filter {
        
     /**

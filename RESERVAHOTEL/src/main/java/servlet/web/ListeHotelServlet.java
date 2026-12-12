@@ -5,12 +5,18 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import model.Hotel;
+import model.Reservation;
 import service.HotelService;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 import exception.HotelException;
+import exception.ManagerException;
+import exception.ReservationException;
 
 /**
  * Servlet implementation class ListeHotelServlet
@@ -34,16 +40,36 @@ public class ListeHotelServlet extends HttpServlet {
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
+		Reservation reservation = new Reservation();
+		Hotel hotel = new Hotel();
+		ArrayList<Hotel> hotels = new ArrayList<>();
+		String ville = request.getParameter("ville");
 		try {
-			request.setAttribute("hotels", hotelservice.listeHotels());
-			
-		} catch (HotelException e) {
-			// TODO Auto-generated catch block
-			request.setAttribute("message", e.getMessage());
-		} catch( SQLException e) {
+		
+			try {
+				reservation.setDateDepart(request.getParameter("depart"));
+				reservation.setDateExpiration(request.getParameter("arrive"));
+				hotel.setVille(ville);
+				hotels = hotelservice.rechecherHotelDisponible(hotel, reservation);
+				System.out.println("Dans le recherche filter page hotels :"+ request.getParameter("arrive"));
+				
+			} catch (ReservationException e) {
+				if(ville !=null && !ville.isBlank())	{
+					hotel.setVille(request.getParameter("ville"));
+					hotels = hotelservice.rechecher(hotel);
+				} else hotels = hotelservice.listeHotels();
+				
+			}
+		
+		}	catch( HotelException e) {
 			throw new ServletException(e);
 		}
-
+		catch( SQLException e) {
+			throw new ServletException(e);
+		}
+		
+		request.setAttribute("hotels", hotels);
+		request.setAttribute("reservation", reservation);
 		request.getRequestDispatcher("/WEB-INF/views/public/Hotels.jsp").forward(request, response);
 	}
 

@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Hotel;
+import model.Reservation;
 import service.HotelService;
 
 import java.io.IOException;
@@ -13,6 +14,7 @@ import java.sql.SQLException;
 
 import exception.HotelException;
 import exception.ManagerException;
+import exception.ReservationException;
 
 /**
  * Servlet implementation class HotelDetailServlet
@@ -35,30 +37,37 @@ public class HotelDetailServlet extends HttpServlet {
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
+		Reservation reservation = new Reservation();
+		Hotel hotel = new Hotel();
 		
-		String pathInfo = request.getPathInfo();
-		int idHotel = 0;
-		
-		if(pathInfo != null && pathInfo.length()>1) {
-			try {
-				String idStr = pathInfo.substring(1);
-				idHotel = Integer.parseInt(idStr);
-			} catch (NumberFormatException e) {
+		String idStr = request.getParameter("idHotel");
+		int idHotel = Integer.parseInt(idStr);
+
+		try {
+			hotel.setId(idHotel);	
+				try {
+					reservation.setDateDepart(request.getParameter("depart"));
+					reservation.setDateExpiration(request.getParameter("arrive"));
+					System.out.println("Dans le recherche dispo sur un hotels specifie :"+ request.getParameter("arrive"));
+					hotel = hotelservice.rechercheChambreDisponibleDanshotel(hotel, reservation);	
+				} catch (ReservationException e) {
+					System.out.println("Erreur de rechercha en reservation :"+ e.getMessage() + request.getParameter("arrive"));
+					hotel = hotelservice.trouver(hotel);
+				}
+				
+			} catch (HotelException e) {
+				// TODO Auto-generated catch block
+				request.setAttribute("message", e.getMessage());
+				System.out.println("Erreur dans la recherche d'hotel : " + e.getMessage());
+			} catch( SQLException e) {
 				throw new ServletException(e);
 			}
-		}
 		
-		Hotel hotel = new Hotel();
-		try {
-			hotel.setId(idHotel);
-			request.setAttribute("hotel", hotelservice.trouver(hotel));
+			System.out.println("Date depart  :"+ reservation.getDateDepart() +" et Date Expiration  " + reservation.getDateExpiration());
+			request.setAttribute("hotel", hotel);
+			request.setAttribute("reservation", reservation);
 			request.getRequestDispatcher("/WEB-INF/views/public/hotel-detail.jsp").forward(request, response);
-		} catch (HotelException | ManagerException | SQLException e) {
-			// TODO Auto-generated catch block
-			throw new ServletException(e);
-		}
 		
-	
 	}
 
 	/**

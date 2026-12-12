@@ -29,9 +29,11 @@
   <p><c:out value="${hotel.getDescription()}"/></p>
 
   <h2 class="mt">Chambres</h2>
-  <form class="search flat" action="${ctx}/hotels/${hotel.getId()}" method="get">
-    <div class="field" style="margin:0"><label for="arrivee">Arrivée</label><input id="arrivee" type="date" name="arrivee" value="<c:out value='${param.arrivee}'/>"></div>
-    <div class="field" style="margin:0"><label for="depart">Départ</label><input id="depart" type="date" name="depart" value="<c:out value='${param.depart}'/>"></div>
+  <form class="search flat" action="${ctx}/hotels/" method="get">
+	 <input value='<c:out value="${hotel.getId()}" ></c:out>' name="idHotel" hidden>
+     <div class="field" style="margin:0"><label for="depart">Départ</label><input id="depart" type="datetime-local" name="depart" value="<c:out value='${reservation.getDateDepart()}'/>"></div>
+    <div class="field" style="margin:0"><label for="arrive">Arrivée</label><input id="arrive" type="datetime-local" name="arrive" value="<c:out value='${reservation.getDateExpiration()}'/>"></div>
+
     <div class="field" style="margin:0"><label for="personnes">Personnes</label><input id="personnes" type="number" name="personnes" min="1" max="20" value="${empty param.personnes ? 1 : param.personnes}"></div>
     <span></span>
     <button class="btn btn-primary" type="submit">Voir la disponibilité</button>
@@ -55,7 +57,7 @@
           </div>
           <div>
             <div class="price"><fmt:formatNumber value="${c.getPrix()}" pattern="#,##0"/> Ar<span class="muted small"> / nuit</span></div>
-            <a class="btn btn-primary mt" href="${ctx}/reservation/creer?roomId=${c.getId()}&amp;arrivee=${param.arrivee}&amp;depart=${param.depart}&amp;personnes=${param.personnes}">Réserver</a>
+            <a class="btn btn-primary mt" href="${ctx}/reservation/creer?idChambre=${c.getId()}&amp;arrive=${reservation.getDateExpiration()}&amp;depart=${reservation.getDateDepart()}&amp;personnes=${param.personnes}">Réserver</a>
           </div>
         </article>
       </c:forEach>

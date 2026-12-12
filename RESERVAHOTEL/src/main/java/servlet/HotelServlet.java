@@ -126,16 +126,6 @@ public class HotelServlet extends HttpServlet {
 			break;
 			
 			
-		case "logout":
-	        HttpSession session = request.getSession(false);
-	
-	        if(session !=null){
-	            session.invalidate();
-	        }
-		      
-	        response.sendRedirect(request.getContextPath() + "/login.jsp");
-			break;
-			
 		default:
 	
 			break;

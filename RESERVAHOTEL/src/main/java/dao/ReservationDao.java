@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 import config.ConnexionBd;
@@ -31,7 +33,7 @@ public class ReservationDao {
 			
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-				reservation = new Reservation(res.getInt("id"), res.getString("date_reservation"), res.getString("date_depart"),res.getInt("durree"), res.getString("statut"));
+				reservation = remplirReservation(res);
 				liste.add(reservation);
 			}
 
@@ -39,6 +41,8 @@ public class ReservationDao {
 		
 		return liste;
 	}
+	
+	
 	
 	
 	public ArrayList<Reservation> tousReservationAvecChambre() throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException{
@@ -57,7 +61,7 @@ public class ReservationDao {
 			
 			while (res.next()) {
 				chambre.setId(res.getInt("id_chambre"));
-				reservation = new Reservation(res.getInt("id"), res.getString("date_reservation"), res.getString("date_depart"),res.getInt("durree"), res.getString("statut"));	
+				reservation = remplirReservation(res);				
 				reservation.setChambre(chambredao.trouverDetail(chambre));	
 				liste.add(reservation);
 			}
@@ -69,23 +73,22 @@ public class ReservationDao {
 	
 	
 	
-	public ArrayList<Reservation> rechercherAvecChambre() throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException{
+	public ArrayList<Reservation> rechercherAvecChambre(Reservation reservation) throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException{
 		ArrayList<Reservation> liste = new ArrayList<>();
 		
 		ChambreDao chambredao = new ChambreDao();
 		Chambre chambre = new Chambre();
-		Reservation reservation = new Reservation();
 		
-		String sql = creationRequette(reservation, "selection");
+		String sql = creationRequette(reservation, "rechercher");
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql)
 				){
-			preparationRequette(ps, reservation,"selection");
+			preparationRequette(ps, reservation,"rechercher");
 			ResultSet res = ps.executeQuery();
 			
 			while (res.next()) {
 				chambre.setId(res.getInt("id_chambre"));
-				reservation = new Reservation(res.getInt("id"), res.getString("date_reservation"), res.getString("date_depart"),res.getInt("durree"), res.getString("statut"));	
+				reservation = remplirReservation(res);				
 				reservation.setChambre(chambredao.trouverDetail(chambre));	
 				liste.add(reservation);
 			}
@@ -107,7 +110,7 @@ public class ReservationDao {
 			ResultSet res = ps.executeQuery();
 			
 			while (res.next()) {
-				reservation = new Reservation(res.getInt("id"), res.getString("date_reservation"), res.getString("date_depart"),res.getInt("durree"), res.getString("statut"));		
+				reservation = remplirReservation(res);		
 				liste.add(reservation);
 			}
 
@@ -132,7 +135,7 @@ public class ReservationDao {
 			
 			while (res.next()) {
 				client.setId(res.getInt("id_utilisateur"));
-				reservation = new Reservation(res.getInt("id"), res.getString("date_reservation"), res.getString("date_depart"),res.getInt("durree"), res.getString("statut"));	
+				reservation = remplirReservation(res);				
 				reservation.setClient(client);	
 				liste.add(reservation);
 			}
@@ -153,8 +156,8 @@ public class ReservationDao {
 			preparationRequette(ps, reservation,"rechercher");
 			
 			ResultSet res = ps.executeQuery();
-			while(res.next()) {
-				reservation = new Reservation(res.getInt("id"), res.getString("date_reservation"), res.getString("date_depart"),res.getInt("durree"), res.getString("statut"));
+			if(res.next()) {
+				reservation = remplirReservation(res);					
 				return reservation;
 			}
 
@@ -176,8 +179,30 @@ public class ReservationDao {
 			}
 
 	}
-
 	
+	
+	private Reservation remplirReservation(ResultSet res) throws ReservationException, SQLException {
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+		// 2. Récupérer la date depuis le ResultSet
+		LocalDateTime dateReservation = res.getObject("date_reservation", LocalDateTime.class);
+
+		// 3. Formater en String (en gérant le cas où la colonne est NULL en base)
+		String date_reservation = (dateReservation != null) ? dateReservation.format(formatter) : "";
+		
+		LocalDateTime dateArrivee = res.getObject("date_arrive", LocalDateTime.class);
+
+		// 3. Formater en String (en gérant le cas où la colonne est NULL en base)
+		String date_arrive = (dateArrivee != null) ? dateArrivee.format(formatter) : "";
+		
+		LocalDateTime dateDepart = res.getObject("date_depart", LocalDateTime.class);
+
+		// 3. Formater en String (en gérant le cas où la colonne est NULL en base)
+		String date_depart = (dateDepart != null) ? dateDepart.format(formatter) : "";
+		System.out.println(date_reservation + date_depart + date_arrive);
+		return new Reservation(res.getInt("id"), date_reservation, date_depart,date_arrive, res.getString("statut"),res.getDouble("prix_total"));	
+	}
+
 	
 	public void preparationRequette(PreparedStatement ps, Reservation reservation, String action) throws SQLException {
 		String assigne = "";
@@ -191,7 +216,8 @@ public class ReservationDao {
 		}
 		
 		if(reservation.getClient() != null ) {
-			if(action.equals("rechercher")) ps.setString(index, assigne +reservation.getClient().getId()  + assigne);
+			System.out.println("Dans la preparation requette "+ reservation.getClient().getId());
+			if(action.equals("rechercher")) ps.setString(index, assigne + reservation.getClient().getId()  + assigne);
 			else ps.setInt(index, reservation.getClient().getId());
 			index ++ ;
 		}
@@ -213,20 +239,19 @@ public class ReservationDao {
 			index ++ ;
 		}
 		
-		if(reservation.getDurree() > 0) {
-			if(action.equals("rechercher")) ps.setString(index, assigne + reservation.getDurree()  + assigne);
-			else ps.setInt(index, reservation.getDurree());
+		if(reservation.getDateExpiration() != null && !reservation.getDateExpiration() .isBlank()) {
+			ps.setString(index, assigne + reservation.getDateExpiration()  + assigne);
+			index ++ ;
+		}
+		
+		if(reservation.getStatut() != null && !reservation.getStatut().isBlank()) {
+			ps.setString(index, assigne + reservation.getStatut()  + assigne);
 			index ++ ;
 		}
 		
 		if(reservation.getPrixTotal() > 0) {
 			if(action.equals("rechercher")) ps.setString(index, assigne + reservation.getPrixTotal()  + assigne);
 			else ps.setDouble(index, reservation.getPrixTotal());
-			index ++ ;
-		}
-		
-		if(reservation.getStatus() != null && !reservation.getStatus().isBlank()) {
-			ps.setString(index, assigne + reservation.getStatus()  + assigne);
 			index ++ ;
 		}
 		
@@ -267,7 +292,9 @@ public class ReservationDao {
 		}
 		
 		if(reservation.getClient() != null) {
-			sql = sql + ( index==0?" ":separation)  + " id_utilisateur "+ assigne;
+			System.out.println("Dans la creation requette "+ reservation.getClient().getId() + " Avant :" + sql );
+			sql = sql + ( index==0?" ":separation) + " id_utilisateur "+ assigne;
+			System.out.println("Dans la creation requette "+ reservation.getClient().getId() + " apres :" + sql );
 			index ++ ;
 		}
 		
@@ -288,19 +315,19 @@ public class ReservationDao {
 		
 		
 		
-		if(reservation.getDurree() > 0 ) {
-			sql = sql + ( index==0?" ":separation) + " durre "+ assigne;
+		if(reservation.getDateExpiration() != null && !reservation.getDateExpiration().isBlank()) {
+			sql = sql + ( index==0?" ":separation) + " date_arrive "+ assigne;
 			index ++ ;
 		}
 		
 		
-		if(reservation.getStatus() != null && !reservation.getStatus().isBlank()) {
-			sql = sql + ( index==0?" ":separation)  + " description "+ assigne;
+		if(reservation.getStatut() != null && !reservation.getStatut().isBlank()) {
+			sql = sql + ( index==0?" ":separation)  + " statut "+ assigne;
 			index ++ ;
 		}
 		
 		if(reservation.getPrixTotal() > 0 ) {
-			sql = sql + ( index==0?" ":separation)  + " status "+ assigne;
+			sql = sql + ( index==0?" ":separation)  + " prix_total "+ assigne;
 			index ++ ;
 		}
 		
@@ -325,7 +352,7 @@ public class ReservationDao {
 			sql = "INSERT INTO reservations(" + sql + " ) VALUES ("+ aremplir + ")";
 		}
 		
-		System.out.println("requette  chambre "+ sql);
+		System.out.println("requette  reservations :  "+ sql);
 		return sql;
 	}
 

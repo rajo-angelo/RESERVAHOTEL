@@ -14,8 +14,9 @@
 <form class="search" action="${ctx}/hotels" method="get" role="search">
   <div class="field" style="margin:0"><label for="ville">Ville</label>
     <input id="ville" name="ville" placeholder="Antananarivo, Nosy Be..."></div>
-  <div class="field" style="margin:0"><label for="arrivee">Arrivée</label><input id="arrivee" type="date" name="arrivee"></div>
-  <div class="field" style="margin:0"><label for="depart">Départ</label><input id="depart" type="date" name="depart"></div>
+  <div class="field" style="margin:0"><label for="depart">Départ</label><input id="depart" type="datetime-local" name="depart"></div>
+  <div class="field" style="margin:0"><label for="arrive">Arrivée</label><input id="arrive" type="datetime-local" name="arrive"></div>
+
   <div class="field" style="margin:0"><label for="personnes">Personnes</label>
     <input id="personnes" type="number" name="personnes" min="1" max="20" value="1"></div>
   <button class="btn btn-primary" type="submit">Rechercher</button>
@@ -41,7 +42,7 @@
               <h3><c:out value="${h.getNom()}"/></h3>
               <span class="muted"><c:out value="${h.getVille()}"/></span>
               <%-- <span class="price">À partir de <fmt:formatNumber value="${h.prixMin}" pattern="#,##0"/> Ar / heur</span> --%>
-              <a class="btn btn-outline" href="${ctx}/hotels/${h.getId()}">Voir les chambres</a>
+              <a class="btn btn-outline" href="${ctx}/hotels/?idHotel=${h.getId()}">Voir les chambres</a>
             </div>
           </article>
         </c:forEach>

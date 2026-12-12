@@ -65,9 +65,7 @@ public class DashboardManagerServlet extends HttpServlet {
 		Hotel hotel = new Hotel();
 		manager.setId(utilisateur.getId());
 		hotel.setManager(manager);
-		
-		
-		
+			
 		return hotelservice.trouver(hotel);
 	}
 

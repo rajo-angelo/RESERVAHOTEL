@@ -12,6 +12,7 @@ import exception.ManagerException;
 import exception.UtilisateurException;
 import model.Chambre;
 import model.Hotel;
+import model.Reservation;
 
 public class HotelService {
 	private final HotelDao hoteldao = new HotelDao();
@@ -32,8 +33,8 @@ public class HotelService {
 	
 	public void ajouterUnChambre(Chambre chambre) throws ChambreException, SQLException {
 		try {
-			chambre.setHotel(hoteldao.trouver(chambre.gethotel()));
-			System.out.println(chambre.gethotel().getNom());
+			chambre.setHotel(hoteldao.trouver(chambre.getHotel()));
+			System.out.println(chambre.getHotel().getNom());
 			chambredao.ajouter(chambre);
 		} catch (UtilisateurException | HotelException | ManagerException e) {
 			// TODO Auto-generated catch block
@@ -44,12 +45,12 @@ public class HotelService {
 	}
 	
 	 
-	public Hotel trouver(Hotel hotel) throws  ManagerException , SQLException{
+	public Hotel trouver(Hotel hotel) throws HotelException , SQLException{
 		
 		try {
 			return hoteldao.trouverEnDetail(hotel);
-		} catch (UtilisateurException  | HotelException  | ChambreException e) {
-			throw new ManagerException(e.getMessage());
+		} catch (UtilisateurException  | ManagerException  | ChambreException e) {
+			throw new HotelException(e.getMessage());
 		} catch (SQLException e) {
 			throw new SQLException(e);
 		}
@@ -63,5 +64,47 @@ public class HotelService {
 			throw new HotelException(e.getMessage());
 		}
 		
+	}
+	
+	
+	public ArrayList<Hotel> rechecherHotelDisponible(Hotel hotel, Reservation reservation) throws HotelException, SQLException   {
+		try {
+			System.out.println("	SERVICE   ");
+			return hoteldao.rechercherHotelDisponibleEnDetail(hotel, reservation);
+			
+		} catch ( HotelException | ManagerException | ChambreException | UtilisateurException e) {
+			throw new HotelException(e.getMessage());
+		}
+		
+	}
+	
+	public ArrayList<Hotel> rechecherHotelDisponible(Reservation reservation) throws HotelException, SQLException   {
+		try {
+			return hoteldao.rechercherHotelDisponibleEnDetail(reservation);
+			
+		} catch ( HotelException | ManagerException | ChambreException | UtilisateurException e) {
+			throw new HotelException(e.getMessage());
+		}
+		
+	}
+	
+	public ArrayList<Hotel> rechecher(Hotel hotel) throws HotelException, SQLException   {
+		try {
+			return hoteldao.rechercherEnDetail(hotel);
+			
+		} catch ( HotelException | ManagerException | ChambreException | UtilisateurException e) {
+			throw new HotelException(e.getMessage());
+		}
+		
+	}
+	
+	
+	public Hotel rechercheChambreDisponibleDanshotel(Hotel hotel, Reservation reservation) throws SQLException, HotelException {
+		try {
+			return hoteldao.trouverHotelDisponibleEnDetail(hotel, reservation);
+		} catch (  UtilisateurException  | ManagerException | ChambreException e) {
+			// TODO Auto-generated catch block
+			throw new HotelException(e.getMessage());
+		}
 	}
 }

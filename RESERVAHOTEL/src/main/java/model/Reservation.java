@@ -15,24 +15,29 @@ public class Reservation {
     private LocalDateTime date_depart;      
     private int durree;                     
     private LocalDateTime date_expiration;  
-    private String status;
+    private String statut;
     private double prix_total;
 
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     public Reservation() {
       
         this.date_reservation = LocalDateTime.now();
-        this.status = "en_attente";
+        this.statut = "en_attente";
+    }
+    
+    public Reservation(Client client) throws ReservationException {
+    	this.setClient(client);
     }
 
-    public Reservation(int id,String date_reservation, String date_depart, int durree, String status) throws ReservationException {
+    public Reservation(int id,String date_reservation, String date_depart, String date_expiration, String statut, double prix_total) throws ReservationException {
         this.setId(id);
         this.date_reservation = LocalDateTime.now(); 
         this.setDateReservation(date_reservation);
         this.setDateDepart(date_depart);
-        this.setDurree(durree);
-        this.setStatus(status);
+        this.setDateExpiration(date_expiration);
+        this.setStatut(statut);
+        this.setPrixTotal(prix_total);
     }
 
 
@@ -95,11 +100,14 @@ public class Reservation {
             throw new ReservationException("La date et l'heure réservées (départ) ne peuvent pas être vides !");
         }
         try {
+        	date_depart =date_depart.replace("T"," ");
             LocalDateTime debut = LocalDateTime.parse(date_depart, FORMATTER);
             if (this.date_reservation != null && debut.isBefore(this.date_reservation)) {
+            	System.out.println("Date reservation : " + this.getDateReservation() + " date reservez :" + debut);
                 throw new ReservationException("La date réservée ne peut pas être antérieure au moment de la commande !");
             }
             this.date_depart = debut;
+            
             this.calculerDurreeExpirationEtPrix();
         } catch (DateTimeParseException e) {
             throw new ReservationException("Format invalide ! Utilisez JJ/MM/AAAA HH:mm (ex: 15/08/2026 16:00).");
@@ -127,12 +135,14 @@ public class Reservation {
     
     public void setDateExpiration(String date_expiration) throws ReservationException {
         if (date_expiration == null || date_expiration.trim().isEmpty()) {
-            throw new ReservationException("La date et l'heure expiration (départ) ne peuvent pas être vides !");
+            throw new ReservationException("La date  et l'heure expiration ne peuvent pas être vides !");
         }
         try {
+        	date_expiration = date_expiration.replace("T", " ");
+        	System.out.println(date_expiration);
             LocalDateTime fin = LocalDateTime.parse(date_expiration, FORMATTER);
-            if (this.date_reservation != null && date_reservation.isBefore(fin)) {
-                throw new ReservationException("La date d'expiration ne peut pas être antérieure au moment de la date reservee !");
+            if (this.date_depart != null && date_depart.isAfter(fin)) {
+                throw new ReservationException("La date d'expiration ne peut pas être antérieure a la  de depart !");
             }
             this.date_expiration = fin;
             this.calculerDurreeExpirationEtPrix();
@@ -143,15 +153,15 @@ public class Reservation {
 
 
 
-    public String getStatus() {
-        return status;
+    public String getStatut() {
+        return statut;
     }
 
-    public void setStatus(String status) throws ReservationException {
-        if (status == null || status.trim().isEmpty()) {
+    public void setStatut(String statut) throws ReservationException {
+        if (statut == null || statut.trim().isEmpty()) {
             throw new ReservationException("Le statut de la réservation est obligatoire !");
         }
-        this.status = status;
+        this.statut = statut;
     }
 
     public double getPrixTotal() {
@@ -170,14 +180,15 @@ public class Reservation {
         if (this.date_depart != null && this.durree > 0) {
             this.date_expiration = this.date_depart.plusHours(this.durree);
         }
-        else if(this.date_reservation != null && this.date_depart != null) {
-            long minutes = ChronoUnit.MINUTES.between(this.date_reservation, this.date_depart);
+        else if(this.date_expiration != null && this.date_depart != null) {
+            long minutes = ChronoUnit.MINUTES.between(this.date_depart, this.date_expiration);
             long heures = (long) Math.ceil(minutes / 60.0);
 
             this.setDurree((int) heures);
+            
         }
 
-
+        System.out.println("Date depart "+ this.getDateDepart() + "Date Expiration : "+ this.getDateExpiration() + " Durree :" + this.getDurree() +"h");
         if (chambre != null && durree > 0) {
             this.setPrixTotal(durree * chambre.getPrix());
         }

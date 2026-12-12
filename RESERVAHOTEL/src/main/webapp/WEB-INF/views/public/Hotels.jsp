@@ -7,8 +7,9 @@
   <h1>Nos hôtels</h1>
   <form class="search flat" action="${ctx}/hotels" method="get" role="search">
     <div class="field" style="margin:0"><label for="ville">Ville</label><input id="ville" name="ville" value="<c:out value='${param.ville}'/>"></div>
-    <div class="field" style="margin:0"><label for="arrivee">Arrivée</label><input id="arrivee" type="date" name="arrivee" value="<c:out value='${param.arrivee}'/>"></div>
-    <div class="field" style="margin:0"><label for="depart">Départ</label><input id="depart" type="date" name="depart" value="<c:out value='${param.depart}'/>"></div>
+    <div class="field" style="margin:0"><label for="depart">Départ</label><input id="depart" type="datetime-local" name="depart" value="<c:out value='${reservation.getDateDepart()}'/>"></div>
+    <div class="field" style="margin:0"><label for="arrive">Arrivée</label><input id="arrive" type="datetime-local" name="arrive" value="<c:out value='${reservation.getDateExpiration()}'/>"></div>
+
     <div class="field" style="margin:0"><label for="personnes">Personnes</label><input id="personnes" type="number" name="personnes" min="1" max="20" value="${empty param.personnes ? 1 : param.personnes}"></div>
     <button class="btn btn-primary" type="submit">Filtrer</button>
   </form>
@@ -31,8 +32,8 @@
             <div class="body">
               <h3><c:out value="${h.getNom()}"/></h3>
               <span class="muted"><c:out value="${h.getVille()}"/></span>
-              <span class="price">À partir de <fmt:formatNumber value="100000" pattern="#,##0"/> Ar / nuit</span>
-              <a class="btn btn-outline" href="${ctx}/hotels/${h.getId()}?arrivee=${param.arrivee}&amp;depart=${param.depart}&amp;personnes=${param.personnes}">Voir les chambres</a>
+              <span class="price">À partir de <fmt:formatNumber value="100000" pattern="#,##0"/> Ar / heur</span>
+              <a class="btn btn-outline" href="${ctx}/hotels/?idHotel=${h.getId()}&arrive=${reservation.getDateExpiration()}&amp;depart=${reservation.getDateDepart()}&amp;personnes=${param.personnes}">Voir les chambres</a>
             </div>
           </article>
         </c:forEach>

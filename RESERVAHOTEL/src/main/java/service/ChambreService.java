@@ -16,8 +16,8 @@ public class ChambreService {
 	
 	public void ajouter(Chambre chambre) throws ChambreException, SQLException {
 		try {
-			chambre.setHotel(hoteldao.trouver(chambre.gethotel()));
-			System.out.println(chambre.gethotel().getNom());
+			chambre.setHotel(hoteldao.trouver(chambre.getHotel()));
+			System.out.println(chambre.getHotel().getNom());
 			chambredao.ajouter(chambre);
 		} catch (UtilisateurException | HotelException | ManagerException e) {
 			// TODO Auto-generated catch block

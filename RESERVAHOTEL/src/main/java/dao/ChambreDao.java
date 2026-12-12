@@ -13,6 +13,7 @@ import exception.ManagerException;
 import exception.UtilisateurException;
 import model.Chambre;
 import model.Hotel;
+import model.Reservation;
 import model.Utilisateur;
 
 
@@ -71,6 +72,99 @@ public class ChambreDao {
 			while(res.next()) {
 				chambre = new Chambre(res.getInt("id"),res.getString("nom"), res.getString("type"),res.getDouble("prix"), res.getInt("capacite"),res.getString("description"));
 				liste.add(chambre);
+			}
+		}
+		
+		return liste;
+	}
+	
+	
+	public ArrayList<Chambre> rechercherChambreDisponible(Reservation reservation) throws SQLException, UtilisateurException, ChambreException{
+		ArrayList<Chambre> liste = new ArrayList<>();
+		String sql = "SELECT * FROM chambres WHERE id NOT IN (SELECT id_chambre FROM reservations WHERE date_depart BETWEEN ? OR ? AND date_arrive BETWEEN ? AND ?)";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setString(1, reservation.getDateDepart());
+			ps.setString(2, reservation.getDateExpiration());
+			ps.setString(3, reservation.getDateDepart());
+			ps.setString(4, reservation.getDateExpiration());
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				Chambre chambre = new Chambre(res.getInt("id"),res.getString("nom"), res.getString("type"),res.getDouble("prix"), res.getInt("capacite"),res.getString("description"));
+				liste.add(chambre);
+			}
+		}
+		
+		return liste;
+	}
+	
+	public Chambre trouverChambreDisponible(Reservation reservation) throws SQLException, UtilisateurException, ChambreException{
+		String sql = "SELECT * FROM chambres WHERE id = ? AND id NOT IN (SELECT id_chambre FROM reservations WHERE date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ?)";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setInt(1, reservation.getChambre().getId());
+			ps.setString(2, reservation.getDateDepart());
+			ps.setString(3, reservation.getDateExpiration());
+			ps.setString(4, reservation.getDateDepart());
+			ps.setString(5, reservation.getDateExpiration());
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				Chambre chambre = new Chambre(res.getInt("id"),res.getString("nom"), res.getString("type"),res.getDouble("prix"), res.getInt("capacite"),res.getString("description"));
+				return chambre;
+			}
+		}
+		
+		return null;
+	}
+	
+	
+	public Chambre trouverChambreDisponibleDetail(Reservation reservation) throws SQLException, UtilisateurException, ChambreException, HotelException, ManagerException{
+		String sql = "SELECT * FROM chambres WHERE id = ? AND id NOT IN (SELECT id_chambre FROM reservations WHERE date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ?)";
+		HotelDao hoteldao = new HotelDao();
+		Hotel hotel = new Hotel();
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setInt(1, reservation.getChambre().getId());
+			ps.setString(2, reservation.getDateDepart());
+			ps.setString(3, reservation.getDateExpiration());
+			ps.setString(4, reservation.getDateDepart());
+			ps.setString(5, reservation.getDateExpiration());
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				Chambre chambre = new Chambre(res.getInt("id"),res.getString("nom"), res.getString("type"),res.getDouble("prix"), res.getInt("capacite"),res.getString("description"));
+				hotel.setId(res.getInt("id_hotel"));
+				hotel = hoteldao.trouver(hotel);
+				chambre.setHotel(hotel);
+				return chambre;
+			}
+		}
+		return null;
+	}
+	
+	
+	
+	public ArrayList<Chambre> rechercherChambreDisponible(Chambre chambre, Reservation reservation) throws SQLException, UtilisateurException, ChambreException{
+		ArrayList<Chambre> liste = new ArrayList<>();
+		String sql = "SELECT * FROM chambres WHERE id_hotel = ? AND  id NOT IN (SELECT id_chambre FROM reservations WHERE date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ?)";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setInt(1, chambre.getHotel().getId());
+			ps.setString(2, reservation.getDateDepart());
+			ps.setString(3, reservation.getDateExpiration());
+			ps.setString(4, reservation.getDateDepart());
+			ps.setString(5, reservation.getDateExpiration());
+			ResultSet res = ps.executeQuery();
+			
+			while(res.next()) {
+				 chambre = new Chambre(res.getInt("id"),res.getString("nom"), res.getString("type"),res.getDouble("prix"), res.getInt("capacite"),res.getString("description"));
+				liste.add(chambre);
+				System.out.println(" CHAMBRE DISPO");
 			}
 		}
 		
@@ -185,9 +279,9 @@ public class ChambreDao {
 			index ++ ;
 		}
 		
-		if(chambre.gethotel() != null ) {
-			if(action.equals("rechercher")) ps.setString(index, assigne +chambre.gethotel().getId()  + assigne);
-			else ps.setInt(index, chambre.gethotel().getId());
+		if(chambre.getHotel() != null ) {
+			if(action.equals("rechercher")) ps.setString(index, assigne +chambre.getHotel().getId()  + assigne);
+			else ps.setInt(index, chambre.getHotel().getId());
 			index ++ ;
 		}
 				
@@ -251,7 +345,7 @@ public class ChambreDao {
 			index ++ ;
 		}
 		
-		if(chambre.gethotel() != null ) {
+		if(chambre.getHotel() != null ) {
 			sql = sql + ( index==0?" ":separation)  + " id_hotel "+ assigne;
 			index ++ ;
 		}

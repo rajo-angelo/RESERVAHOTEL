@@ -65,7 +65,7 @@ public class Chambre {
 		return id;
 	}
 	
-	public Hotel gethotel() {
+	public Hotel getHotel() {
 		return hotel;
 	}
 	
