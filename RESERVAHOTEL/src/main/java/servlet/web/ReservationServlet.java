@@ -59,7 +59,7 @@ public class ReservationServlet extends HttpServlet {
 			reservation.setDateExpiration(request.getParameter("arrive"));
 			reservation.setChambre(chambre);
 			reservation.setClient(client);
-			reservation =	reservationservice.AvantReservaion(reservation);
+			reservation =	reservationservice.AvantReservation(reservation);
 			request.setAttribute("reservation", reservation);
 			request.getRequestDispatcher("/WEB-INF/views/client/formulairereservation.jsp").forward(request, response);
 			} catch (ChambreException | ReservationException | UtilisateurException e) {

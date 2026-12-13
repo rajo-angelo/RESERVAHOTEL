@@ -51,6 +51,22 @@ public class UtilisateurDao {
 		return null;
 	}
 	
+	
+	public Utilisateur trouverParId(int id) throws UtilisateurException, SQLException {
+		String sql = "SELECT * FROM utilisateurs WHERE id = ?";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setInt(1, id);
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+			}
+		}
+		return null;
+	}
+	
 	public Manager trouverUtilisateurManager(Utilisateur utilisateur) throws UtilisateurException, SQLException, ManagerException {
 		utilisateur.setRole("manager");
 		String sql = creationRequette(utilisateur,"rechercher");

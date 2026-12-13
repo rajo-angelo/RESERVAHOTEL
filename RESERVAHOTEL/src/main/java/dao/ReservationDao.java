@@ -10,6 +10,7 @@ import java.util.ArrayList;
 
 import config.ConnexionBd;
 import exception.ChambreException;
+import exception.ClientException;
 import exception.HotelException;
 import exception.ManagerException;
 import exception.ReservationException;
@@ -101,28 +102,57 @@ public class ReservationDao {
 	
 	
 	
-	public ArrayList<Reservation> rechercherAvecChambreDeHotel(Reservation reservation) throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException{
+	public ArrayList<Reservation> rechercherAvecChambreDeHotel(Reservation reservation) throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException, ClientException{
 		ArrayList<Reservation> liste = new ArrayList<>();
-		
 		ChambreDao chambredao = new ChambreDao();
-		Chambre chambre = new Chambre();
-		Hotel hotel = new Hotel();
-		String sql = creationRequette(reservation,"rechercher");
+		Chambre chambre = reservation.getChambre();
+		ClientDao clientdao = new ClientDao();
+		String sql = creationRequette(reservation,"rechercher")+ " ORDER BY date_depart DESC";
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql)
 				){
 			preparationRequette(ps, reservation,"rechercher");
 			ResultSet res = ps.executeQuery();
-			chambre.setHotel(reservation.getChambre().getHotel());
-			System.out.println("mandeha ny rechercher ");
 			while (res.next()) {
-				System.out.println("mandeha ny rechercher ");
-//				chambre.setId(res.getInt("id_chambre"));
+				reservation = remplirReservation(res);				
+				Client client = new Client();
+				client.setId(res.getInt("id_utilisateur"));
+				client = clientdao.trouver(client);
+				System.out.println(" Id utilisateur : "+ res.getInt("id_utilisateur") + " et Client est :" + client);
+				reservation.setClient(client);
+				Chambre c = chambredao.trouverDetail(chambre);
+				reservation.setChambre(c);	
+				liste.add(reservation);
+			}
+
+		}
+		
+		return liste;
+	}
+	
+	
+	public ArrayList<Reservation> rechercherParDateDansHotel(Reservation reservation, String date_depart) throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException, ClientException{
+		ArrayList<Reservation> liste = new ArrayList<>();
+		System.out.println("mandeha ny rechercher avec id_chambre "+ reservation.getChambre().getId() + " et statut " + reservation.getStatut() );
+		ChambreDao chambredao = new ChambreDao();
+		ClientDao clientdao = new ClientDao();
+		Chambre chambre = reservation.getChambre();
+		String sql = "SELECT * FROM reservations WHERE id_chambre = ? AND date_depart LIKE ? ORDER BY STR_TO_DATE(date_depart, '%d/%m/%Y %H:%i') DESC";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+			ps.setInt(1, reservation.getChambre().getId());
+			ps.setString(2, "%"+date_depart+"%");
+			ResultSet res = ps.executeQuery();
+			System.out.println("mandeha ny rechercher par date ajoudhui avec id_chambre "+ reservation.getChambre().getId() + " et statut " + reservation.getStatut() );
+			while (res.next()) {
 				reservation = remplirReservation(res);
-//				chambre = chambredao.trouverDetail(chambre);
-//				System.out.println(chambre);
-//				if(chambre == null) continue;
-//				reservation.setChambre(chambre);	
+				Client client = new Client();
+				client.setId(res.getInt("id_utilisateur"));
+				client = clientdao.trouver(client);
+				reservation.setClient(client);
+				Chambre c = chambredao.trouverDetail(chambre);
+				reservation.setChambre(c);	
 				liste.add(reservation);
 			}
 
@@ -152,7 +182,7 @@ public class ReservationDao {
 		return liste;
 	}
 	
-	public ArrayList<Reservation> tousReservationAvecClient() throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException{
+	public ArrayList<Reservation> tousReservationAvecClient() throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException, ClientException{
 		ArrayList<Reservation> liste = new ArrayList<>();
 		
 		ClientDao clientdao = new ClientDao();
@@ -168,6 +198,7 @@ public class ReservationDao {
 			
 			while (res.next()) {
 				client.setId(res.getInt("id_utilisateur"));
+				client = clientdao.trouver(client);
 				reservation = remplirReservation(res);				
 				reservation.setClient(client);	
 				liste.add(reservation);

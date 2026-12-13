@@ -86,7 +86,7 @@ public class ClientDao {
 	
 	
 	public Client trouver(Client client) throws UtilisateurException, SQLException, ManagerException, HotelException, ChambreException, ReservationException, ClientException {
-		client.setRole("client");
+//		client.setRole("client");
 		String sql = creationRequette(client,"rechercher");
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
@@ -101,6 +101,7 @@ public class ClientDao {
 		}
 		return null;
 	}
+	
 	
 	
 	public void ajouter(Manager manager) throws SQLException {

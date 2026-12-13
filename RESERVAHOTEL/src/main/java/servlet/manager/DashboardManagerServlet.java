@@ -45,9 +45,10 @@ public class DashboardManagerServlet extends HttpServlet {
 		try {
 			Hotel hotel = monHotel(request,response);
 			request.setAttribute("hotel", hotel);
-			request.setAttribute("listereservations", reservationservice.listeReservatonEnAttentDansHotel(hotel));
+			request.setAttribute("enAttente", reservationservice.listeReservatonEnAttentDansHotel(hotel));
+			request.setAttribute("arrivees", reservationservice.ReservatonAujourdHuiDansHotel(hotel));
 			request.getRequestDispatcher("/WEB-INF/views/manager/dashboard.jsp").forward(request, response);
-		} catch (UtilisateurException | HotelException | ManagerException | SQLException | ReservationException e) {
+		} catch (UtilisateurException | HotelException | ManagerException | SQLException   | ReservationException e) {
 			// TODO Auto-generated catch block
 			throw new ServletException(e);
 		}

@@ -57,7 +57,7 @@ public class ListeHotelServlet extends HttpServlet {
 				if(ville !=null && !ville.isBlank())	{
 					hotel.setVille(request.getParameter("ville"));
 					hotels = hotelservice.rechecher(hotel);
-				} else hotels = hotelservice.listeHotels();
+				} else hotels = hotelservice.rechecherHotelDisponible();
 				
 			}
 		

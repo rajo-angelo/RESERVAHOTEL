@@ -33,9 +33,49 @@ public class HotelService {
 	
 	public void ajouterUnChambre(Chambre chambre) throws ChambreException, SQLException {
 		try {
-			chambre.setHotel(hoteldao.trouver(chambre.getHotel()));
-			System.out.println(chambre.getHotel().getNom());
+			System.out.println("HOTEL DANS SERVICE AVANT RECHERCHER" + chambre.getHotel().getNom() + " DE MANAGER " + chambre.getHotel().getManager().getNom());
+			Hotel hotel = new Hotel();
+			hotel.setId(chambre.getHotel().getId());
+			hotel.setManager(chambre.getHotel().getManager());
+			chambre.setHotel(hoteldao.trouver(hotel));
+			System.out.println("HOTEL DANS SERVICE APRES RECHERCHE " + chambre.getHotel().getNom());
 			chambredao.ajouter(chambre);
+		} catch (UtilisateurException | HotelException | ManagerException e) {
+			// TODO Auto-generated catch block
+			throw new ChambreException(e.getMessage());
+		} catch (SQLException e) {
+			throw new SQLException(e);
+		}
+	}
+	
+	
+	public Chambre trouverChambre(Chambre chambre) throws ChambreException, SQLException {
+		try {
+			return chambredao.trouver(chambre);
+		} catch (UtilisateurException e) {
+			// TODO Auto-generated catch block
+			throw new ChambreException(e.getMessage());
+		} catch (SQLException e) {
+			throw new SQLException(e);
+		}
+	}
+	
+	
+	public void modifierChambre(Chambre chambre) throws ChambreException, SQLException {
+		try {
+			Chambre ancien = new Chambre();
+			ancien.setId(chambre.getId());
+			ancien.setHotel(chambre.getHotel());
+			ancien = chambredao.trouver(ancien);
+			if(ancien == null ) {
+				throw new ChambreException("Chambre non trouvee !");
+			}
+			chambre.setId(ancien.getId());
+			Hotel hotel = new Hotel();
+			hotel.setId(chambre.getHotel().getId());
+			hotel.setManager(chambre.getHotel().getManager());
+			chambre.setHotel(hoteldao.trouver(hotel));
+			chambredao.modifier(chambre);
 		} catch (UtilisateurException | HotelException | ManagerException e) {
 			// TODO Auto-generated catch block
 			throw new ChambreException(e.getMessage());
@@ -78,6 +118,19 @@ public class HotelService {
 		
 	}
 	
+	public ArrayList<Hotel> rechecherHotelDisponible() throws HotelException, SQLException   {
+		try {
+			Hotel hotel = new Hotel();
+			hotel.setStatut("validee");
+			return hoteldao.rechercherAvecManager(hotel);
+		} catch ( UtilisateurException  | HotelException | ManagerException | ChambreException e) {
+			// TODO Auto-generated catch block
+			throw new HotelException(e.getMessage());
+		}	
+	
+	}
+
+	
 	public ArrayList<Hotel> rechecherHotelDisponible(Reservation reservation) throws HotelException, SQLException   {
 		try {
 			return hoteldao.rechercherHotelDisponibleEnDetail(reservation);
@@ -101,6 +154,7 @@ public class HotelService {
 	
 	public Hotel rechercheChambreDisponibleDanshotel(Hotel hotel, Reservation reservation) throws SQLException, HotelException {
 		try {
+			hotel.setStatut("valide");
 			return hoteldao.trouverHotelDisponibleEnDetail(hotel, reservation);
 		} catch (  UtilisateurException  | ManagerException | ChambreException e) {
 			// TODO Auto-generated catch block

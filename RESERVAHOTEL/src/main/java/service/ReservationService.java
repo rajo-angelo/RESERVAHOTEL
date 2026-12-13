@@ -1,16 +1,19 @@
 package service;
 
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 
 import dao.ChambreDao;
 import dao.ReservationDao;
 import exception.ChambreException;
+import exception.ClientException;
 import exception.HotelException;
 import exception.ManagerException;
 import exception.ReservationException;
 import exception.UtilisateurException;
+import jakarta.servlet.ServletException;
 import model.Chambre;
 import model.Client;
 import model.Hotel;
@@ -34,7 +37,7 @@ public class ReservationService {
 		}
 	}
 	
-	public Reservation AvantReservaion(Reservation reservation) throws SQLException, ReservationException {
+	public Reservation AvantReservation(Reservation reservation) throws SQLException, ReservationException {
 		try {
 			
 			Chambre	chambre = chambredao.trouverChambreDisponibleDetail(reservation);
@@ -67,12 +70,37 @@ public class ReservationService {
 	
 	public ArrayList<Reservation> listeReservatonDansHotel(Hotel hotel) throws ReservationException , SQLException{
 		
+		ArrayList<Reservation> reservations = new ArrayList<>();
+		ArrayList<Reservation> liste = new ArrayList<>();
 		try {
-			Chambre chambre = new Chambre();
-			chambre.setHotel(hotel);
-			Reservation reservation = new Reservation(chambre);
-			return reservationdao.rechercherAvecChambreDeHotel(reservation);
-		} catch (  UtilisateurException | ChambreException | HotelException
+			for (Chambre chambre : hotel.getChambres()) {
+				Reservation reservation = new Reservation(chambre);
+				reservations = reservationdao.rechercherAvecChambreDeHotel(reservation);
+				if(reservations == null || reservations.isEmpty()) continue;
+				liste.addAll(reservations);
+			}	
+			return liste;
+		} catch (  UtilisateurException | ClientException | ChambreException | HotelException
+				| ManagerException e) {
+			// TODO Auto-generated catch block
+			throw new ReservationException(e.getMessage());
+		}
+	}
+	
+	public ArrayList<Reservation> listeReservatonDansHotel(Hotel hotel, Reservation reservation) throws ReservationException , SQLException{
+		ArrayList<Reservation> reservations = new ArrayList<>();
+		ArrayList<Reservation> liste = new ArrayList<>();
+		System.out.println("STATUT DE RESERVATION : "+ reservation.getStatut() + " ET DATE DE RESERVATION " + reservation.getDateReservation());
+		try {
+			for (Chambre chambre : hotel.getChambres()) {
+				reservation.setChambre(chambre);
+				reservations = reservationdao.rechercherAvecChambreDeHotel(reservation);
+				if(reservations == null || reservations.isEmpty()) continue;
+				liste.addAll(reservations);
+			}
+			System.out.println(" RASULTAT : " + liste.size() + " reservations reussie!");
+			return liste;
+		} catch (  UtilisateurException | ClientException | ChambreException | HotelException
 				| ManagerException e) {
 			// TODO Auto-generated catch block
 			throw new ReservationException(e.getMessage());
@@ -80,29 +108,59 @@ public class ReservationService {
 	}
 	
 	public ArrayList<Reservation> listeReservatonEnAttentDansHotel(Hotel hotel) throws ReservationException , SQLException{
-		
+		ArrayList<Reservation> reservations = new ArrayList<>();
+		ArrayList<Reservation> liste = new ArrayList<>();
 		try {
-			Chambre chambre = new Chambre();
-			chambre.setHotel(hotel);
-			Reservation reservation = new Reservation(chambre);
-			reservation.setStatut("en_attent");
-			return reservationdao.rechercherAvecChambreDeHotel(reservation);
-		} catch (  UtilisateurException | ChambreException | HotelException
+			for (Chambre chambre : hotel.getChambres()) {
+				Reservation reservation = new Reservation(chambre);
+				reservation.setStatut("en_attent");
+				reservations = reservationdao.rechercherAvecChambreDeHotel(reservation);
+				if(reservations == null || reservations.isEmpty()) continue;
+				liste.addAll(reservations);
+			}	
+			return liste;
+		} catch (  UtilisateurException | ClientException | ChambreException | HotelException
 				| ManagerException e) {
 			// TODO Auto-generated catch block
 			throw new ReservationException(e.getMessage());
 		}
 	}
 	
-	public ArrayList<Reservation> listeReservatonConfirmerDansHotel(Hotel hotel) throws ReservationException , SQLException{
-		
+	
+	public ArrayList<Reservation> ReservatonAujourdHuiDansHotel(Hotel hotel) throws ReservationException , SQLException{
+		ArrayList<Reservation> reservations = new ArrayList<>();
+		ArrayList<Reservation> liste = new ArrayList<>();
 		try {
-			Chambre chambre = new Chambre();
-			chambre.setHotel(hotel);
-			Reservation reservation = new Reservation(chambre);
-			reservation.setStatut("confirme");
-			return reservationdao.rechercherAvecChambreDeHotel(reservation);
-		} catch (  UtilisateurException | ChambreException | HotelException
+			for (Chambre chambre : hotel.getChambres()) {
+				Reservation reservation = new Reservation(chambre);
+				String date = LocalDateTime.now().toString();
+				date = date.split("T")[0];
+				reservations = reservationdao.rechercherParDateDansHotel(reservation,date);
+
+				if(reservations == null || reservations.isEmpty()) continue;
+				liste.addAll(reservations);
+			}	
+			return liste;
+		} catch (  UtilisateurException | ClientException | ChambreException | HotelException
+				| ManagerException e) {
+			// TODO Auto-generated catch block
+			throw new ReservationException(e.getMessage());
+		}
+	}
+	
+	public ArrayList<Reservation> listeReservationConfirmerDansHotel(Hotel hotel) throws ReservationException , SQLException{
+		ArrayList<Reservation> reservations = new ArrayList<>();
+		ArrayList<Reservation> liste = new ArrayList<>();
+		try {
+			for (Chambre chambre : hotel.getChambres()) {
+				Reservation reservation = new Reservation(chambre);
+				reservation.setStatut("confirme");
+				reservations = reservationdao.rechercherAvecChambreDeHotel(reservation);
+				if(reservations == null || reservations.isEmpty()) continue;
+				liste.addAll(reservations);
+			}	
+			return liste;
+		} catch (  UtilisateurException | ClientException | ChambreException | HotelException
 				| ManagerException e) {
 			// TODO Auto-generated catch block
 			throw new ReservationException(e.getMessage());

@@ -10,18 +10,20 @@ public class Chambre {
 	private double prix;
 	private int capacite;
 	private String description;
+	private String statut;
 	
 	public Chambre() {
 		
 	}
 	
-	public Chambre(int id, String nom, String type, double prix, int capacite, String description) throws ChambreException {
+	public Chambre(int id, String nom, String type, double prix, int capacite, String description, String statut) throws ChambreException {
 		this.setId(id);
 		this.setNom(nom);
 		this.setType(type);
 		this.setCapacite(capacite);
 		this.setPrix(prix);
 		this.setDescription(description);
+		this.setStatut(statut);
 	}
 	
 	public void setId(int id) throws ChambreException {
@@ -61,6 +63,11 @@ public class Chambre {
 		this.type = type;
 	}
 	
+	public void setStatut(String statut) throws ChambreException {
+		if(statut == null || statut.isBlank()) throw new ChambreException("Le type de chambre vide non valide !");
+		this.statut = statut;
+	}
+	
 	public int getId() {
 		return id;
 	}
@@ -76,6 +83,11 @@ public class Chambre {
 	public String getType()
 	{
 		return type;
+	}
+	
+	public String getStatut()
+	{
+		return statut;
 	}
 	
 	public double getPrix() {

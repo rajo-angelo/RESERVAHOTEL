@@ -32,10 +32,13 @@ public class Reservation {
     public Reservation(Chambre chambre) throws ReservationException {
     	this.setChambre(chambre);
     }
+    
+    public Reservation(String statut) throws ReservationException {
+    	this.setStatut(statut);
+    }
 
     public Reservation(int id,String date_reservation, String date_depart, String date_expiration, String statut, double prix_total) throws ReservationException {
-        this.setId(id);
-        this.date_reservation = LocalDateTime.now(); 
+        this.setId(id); 
         this.setDateReservation(date_reservation);
         this.setDateDepart(date_depart);
         this.setDateExpiration(date_expiration);

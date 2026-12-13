@@ -26,7 +26,7 @@ public class Hotel {
 		this.setVille(ville);
 		this.setDescription(description);
 		this.setAdresse(adresse);
-		this.setCle(statut);
+		this.setStatut(statut);
 	}
 	
 	public void setId(int id) throws HotelException{
@@ -44,7 +44,7 @@ public class Hotel {
 		this.nom = nom;
 	}
 	
-	public void setCle(String statut) throws HotelException{
+	public void setStatut(String statut) throws HotelException{
 		if(statut == null || statut.isBlank()) {
 			throw new HotelException("La statut de l'hotel ne peut pas être vide");
 		}

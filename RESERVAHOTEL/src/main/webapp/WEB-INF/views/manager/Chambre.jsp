@@ -5,7 +5,7 @@
 <c:set var="activeMenu" value="rooms" scope="request"/>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <%@ include file="/WEB-INF/views/common/manager-sidebar.jspf" %>
-<div class="btn-row" style="justify-content:space-between"><h1>Mes chambres</h1><a class="btn btn-primary" href="${ctx}/manager/rooms/new">Ajouter une chambre</a></div>
+<div class="btn-row" style="justify-content:space-between"><h1>Mes chambres</h1><a class="btn btn-primary" href="${ctx}/manager/chambre/enregistrer">Ajouter une chambre</a></div>
 <c:choose>
   <c:when test="${empty chambres}"><div class="empty">Vous n'avez pas encore de chambre. Ajoutez la première.</div></c:when>
   <c:otherwise>
@@ -22,10 +22,10 @@
           </td>
           <td><c:out value="${c.getNom()}"/></td><td><c:out value="${c.getType()}"/></td><td>${c.getCapacite()}</td>
           <td><fmt:formatNumber value="${c.getPrix()}" pattern="#,##0"/> Ar</td>
-          <td><span class="badge ${c.getStatut() ? 'badge-actif' : 'badge-inactif'}"></span></td>
+          <td><span class="badge ${c.getStatut().equals('disponible') ? 'badge-actif' : 'badge-inactif'}"></span></td>
           <td class="right">
-            <a class="btn btn-outline btn-sm" href="${ctx}/manager/chambre/${c.getId()}/edit">Modifier</a>
-            <form action="${ctx}/manager/chambre/${c.getId()}/delete" method="post" data-confirm="Supprimer cette chambre ?"><button class="btn btn-danger btn-sm" type="submit">Supprimer</button></form>
+            <a class="btn btn-outline btn-sm" href="${ctx}/manager/chambre/modifier/${c.getId()}">Modifier</a>
+            <form action="${ctx}/manager/chambre/delete/${c.getId()}" method="post" data-confirm="Supprimer cette chambre ?"><button class="btn btn-danger btn-sm" type="submit">Supprimer</button></form>
           </td>
         </tr>
       </c:forEach>

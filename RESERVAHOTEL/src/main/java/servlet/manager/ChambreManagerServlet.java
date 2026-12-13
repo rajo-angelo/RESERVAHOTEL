@@ -46,7 +46,7 @@ public class ChambreManagerServlet extends HttpServlet {
 		
 		String pathInfo = request.getPathInfo();
 		if(pathInfo =="" || pathInfo=="/") {
-			response.sendRedirect(request.getContextPath()+"manager/chambre/liste");
+			response.sendRedirect(request.getContextPath()+"/manager/chambre/liste");
 			
 			return;
 		}
@@ -54,14 +54,38 @@ public class ChambreManagerServlet extends HttpServlet {
 		String[] segments = pathInfo.split("/");
 		
 		if(segments.length <2) {
-			response.sendRedirect(request.getContextPath() + "manager/chambre/liste");
+			response.sendRedirect(request.getContextPath() + "/manager/chambre/liste");
 			return ;
 		}
 		
 		switch(segments[1]) {
 		
-		case "creer":
-	        request.getRequestDispatcher("/WEB-INF/views/manager/creerChambre.jsp").forward(request, response);
+		case "enregistrer":
+	        request.getRequestDispatcher("/WEB-INF/views/manager/formChambre.jsp").forward(request, response);
+			break;
+			
+		case "modifier":
+			if(segments.length != 3) {
+				response.sendRedirect(request.getContextPath()+"/manager/chambre/liste");
+				return;
+			}
+			
+			Chambre chambre = new Chambre();
+			try {
+				chambre.setId(Integer.parseInt(segments[2]));
+				chambre = hotelservice.trouverChambre(chambre);
+				request.setAttribute("chambre", chambre);
+			} catch ( ChambreException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}	catch (NumberFormatException e) {
+				throw new ServletException(e);
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				throw new ServletException(e);
+			}
+			
+	        request.getRequestDispatcher("/WEB-INF/views/manager/formChambre.jsp").forward(request, response);
 			break;
 			
 		case "liste":
@@ -74,7 +98,7 @@ public class ChambreManagerServlet extends HttpServlet {
 				throw new ServletException(e);
 			}
 			
-	        request.getRequestDispatcher("/WEB-INF/views/manager/chambres.jsp").forward(request, response);
+	        request.getRequestDispatcher("/WEB-INF/views/manager/Chambre.jsp").forward(request, response);
 			break;
 			
 		default:
@@ -109,16 +133,33 @@ public class ChambreManagerServlet extends HttpServlet {
 		
 		switch(segments[1]) {
 		
-		case "creer":
+		case "enregistrer":
 			Chambre chambre = new Chambre();
+			String idstr = request.getParameter("id");
+			String statut = request.getParameter("active");
 			try {
 				chambre.setHotel(monHotel(request, response));
+				System.out.println("HOTEL DANS LA CREATION DE CHAMBRE "+monHotel(request, response).getNom());
 				chambre.setPrix(Double.parseDouble(request.getParameter("prix")));
 				chambre.setType(request.getParameter("type"));
 				chambre.setNom(request.getParameter("nom"));
 				chambre.setDescription(request.getParameter("description"));
 				chambre.setCapacite(Integer.parseInt(request.getParameter("capacite")));
-				hotelservice.ajouterUnChambre(chambre);
+				
+				if( statut == null || statut.isBlank() ) {
+					chambre.setStatut("non_disponible");
+				} else {
+					chambre.setStatut("disponible");
+				}
+				
+				if( idstr == null || idstr.isBlank() || idstr.trim().equals("0")) {
+					hotelservice.ajouterUnChambre(chambre);
+				} else {
+					chambre.setId(Integer.parseInt(idstr));
+					hotelservice.modifierChambre(chambre);
+				}
+				
+				response.sendRedirect(request.getContextPath()+"/manager/chambre/liste");
 			
 			} catch (SQLException e) {
 				// TODO Auto-generated catch block
@@ -127,12 +168,12 @@ public class ChambreManagerServlet extends HttpServlet {
 				// TODO Auto-generated catch block
 				request.setAttribute("chambre", chambre);
 				request.setAttribute("message", e.getMessage());
-				request.getRequestDispatcher("/creerChambre.jsp").forward(request, response);
+				request.getRequestDispatcher("/WEB-INF/views/manager/formChambre.jsp").forward(request, response);
 			} catch (NumberFormatException e  ) {
 				// TODO Auto-generated catch block
 				request.setAttribute("chambre", chambre);
 				request.setAttribute("message", "Prix et capacite doit etre des nombre");
-				request.getRequestDispatcher("/creerChambre.jsp").forward(request, response);
+				request.getRequestDispatcher("/WEB-INF/views/manager/formChambre.jsp").forward(request, response);
 			}
 			
 			break;

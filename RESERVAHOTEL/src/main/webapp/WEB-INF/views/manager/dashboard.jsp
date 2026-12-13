@@ -45,7 +45,7 @@
     <div class="table-wrap"><table>
       <thead><tr><th>Client</th><th>Chambre</th><th>Départ</th><th>Personnes</th></tr></thead>
       <tbody><c:forEach var="b" items="${arrivees}">
-        <tr><td><c:out value="${b.clientNom}"/></td><td><c:out value="${b.chambreNom}"/></td><td>${b.dateDepart}</td><td>${b.nbPersonnes}</td></tr>
+        <tr><td><c:out value="${b.getClient().getNom()}"/></td><td><c:out value="${b.getChambre().getNom()}"/></td><td>${b.getDateDepart()}</td><td>${b.getChambre().getCapacite()}</td></tr>
       </c:forEach></tbody>
     </table></div>
   </c:otherwise>
