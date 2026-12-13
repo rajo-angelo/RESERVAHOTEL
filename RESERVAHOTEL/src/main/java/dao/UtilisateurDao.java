@@ -146,6 +146,18 @@ public class UtilisateurDao {
 		}
 	}
 	
+	public void modifier(Utilisateur utilisateur) throws SQLException {
+		String sql = creationRequette(utilisateur,"modifier");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			
+			preparationRequette(ps,utilisateur,"modifier");
+			ps.executeUpdate();
+		}
+	}
+	
 	
 	
 	

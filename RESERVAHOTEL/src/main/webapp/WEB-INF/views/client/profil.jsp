@@ -9,7 +9,7 @@
   <div class="two">
     <div class="form-card" style="max-width:none;width:100%">
       <h2>Mes informations</h2>
-      <form action="${ctx}/profile" method="post">
+      <form action="${ctx}/utilisateur/modifier" method="post">
         <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" value="<c:out value='${sessionScope.utilisateur.getNom()}'/>" maxlength="100" required></div>
         <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="<c:out value='${sessionScope.utilisateur.getEmail()}'/>" maxlength="150" required></div>
         <p class="muted small">Rôle : <c:out value="${sessionScope.utilisateur.getRole()}"/></p>
@@ -18,10 +18,10 @@
     </div>
     <div class="form-card" style="max-width:none;width:100%">
       <h2>Changer le mot de passe</h2>
-      <form action="${ctx}/profile/password" method="post" data-match>
+      <form action="${ctx}/utilisateur/modifier/motdepasse" method="post" data-match>
         <div class="field"><label for="ancien">Mot de passe actuel</label><input id="ancien" type="password" name="ancien_mot_de_passe" autocomplete="current-password" required></div>
-        <div class="field"><label for="nouveau">Nouveau mot de passe</label><input id="nouveau" type="password" name="nouveau_mot_de_passe" minlength="8" autocomplete="new-password" required></div>
-        <div class="field"><label for="conf">Confirmer</label><input id="conf" type="password" name="confirmation" minlength="8" autocomplete="new-password" required></div>
+        <div class="field"><label for="nouveau">Nouveau mot de passe</label><input id="nouveau" type="password" name="nouveau_mot_de_passe" minlength="6" autocomplete="new-password" required></div>
+        <div class="field"><label for="conf">Confirmer</label><input id="conf" type="password" name="confirmation" minlength="6" autocomplete="new-password" required></div>
         <button class="btn btn-primary" type="submit">Changer le mot de passe</button>
       </form>
     </div>

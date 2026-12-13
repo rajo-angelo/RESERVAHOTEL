@@ -132,24 +132,54 @@ public class UtilisateurServlet extends HttpServlet {
 			
 		case "modifier":
 			utilisateur = new Utilisateur();
-			
-			try {
-				utilisateur.setId(Integer.parseInt(request.getParameter("id")));
-				utilisateur.setNom(request.getParameter("nom"));
-				utilisateur.setEmail(request.getParameter("email"));
-				utilisateur.setMotDePasse(request.getParameter("motdepasse"));
-				utilisateurservice.inscrire(utilisateur, request.getParameter("confirme"));
-				response.sendRedirect(request.getContextPath() + "/client/profil");
-			} catch (UtilisateurException e) {
-				// TODO Auto-generated catch block
-				request.setAttribute("utilisateur", utilisateur);
-				request.setAttribute("message", e.getMessage());
-				request.getRequestDispatcher("/WEB-INF/views/public/inscription.jsp").forward(request, response);
-			} catch (SQLException e) {
-				// TODO Auto-generated catch block
-				throw new ServletException(e);
+			Utilisateur compte = moi(request,response);
+			if(segments.length == 2) {
+				try {
+					utilisateur.setId(compte.getId());
+					utilisateur.setNom(request.getParameter("nom"));
+					utilisateur.setEmail(request.getParameter("email"));
+					utilisateurservice.modifierProfil(utilisateur);
+			        HttpSession session = request.getSession(false);
+			    	
+			        if(session !=null){
+			            session.invalidate();
+			        }
+				      
+			        response.sendRedirect(request.getContextPath() + "/login");
+				} catch (UtilisateurException e) {
+					// TODO Auto-generated catch block
+					request.setAttribute("utilisateur", utilisateur);
+					request.setAttribute("erreur", e.getMessage());
+					request.getRequestDispatcher("/WEB-INF/views/client/profil.jsp").forward(request, response);
+				} catch (SQLException e) {
+					// TODO Auto-generated catch block
+					throw new ServletException(e);
+				}
+			}
+			if(segments.length == 3) {
+				try {
+					utilisateur = compte;
+					utilisateur.setMotDePasse(request.getParameter("ancien_mot_de_passe"));
+					utilisateurservice.modifierMotDePasse(utilisateur,request.getParameter("nouveau_mot_de_passe"), request.getParameter("confirmation"));
+			        HttpSession session = request.getSession(false);
+			    	
+			        if(session !=null){
+			            session.invalidate();
+			        }
+				      
+			        response.sendRedirect(request.getContextPath() + "/login");
+				} catch (UtilisateurException e) {
+					// TODO Auto-generated catch block
+					request.setAttribute("utilisateur", utilisateur);
+					request.setAttribute("erreur", e.getMessage());
+					request.getRequestDispatcher("/WEB-INF/views/client/profil.jsp").forward(request, response);
+				} catch (SQLException e) {
+					// TODO Auto-generated catch block
+					throw new ServletException(e);
+				}
 			}
 			break;
+			
 			
 		
 			
@@ -158,6 +188,12 @@ public class UtilisateurServlet extends HttpServlet {
 	
 			break;
 		}
+	}
+	
+	private Utilisateur moi(HttpServletRequest request, HttpServletResponse response) {
+		HttpSession session = request.getSession(false);
+		Utilisateur utilisateur = (Utilisateur) session.getAttribute("utilisateur");
+		return utilisateur;
 	}
 
 }

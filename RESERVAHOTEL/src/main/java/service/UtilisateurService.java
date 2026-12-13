@@ -27,6 +27,22 @@ public class UtilisateurService {
 		utilisateurdao.ajouter(utilisateur);
 	}
 	
+	public void modifierMotDePasse(Utilisateur utilisateur,String nouveau, String confirme) throws UtilisateurException, SQLException {
+		Utilisateur ancien = utilisateurdao.trouverParId(utilisateur.getId());
+		if( ancien == null) throw new UtilisateurException("Aucun utilisateur cible. ");
+		if(!BCrypt.checkpw(utilisateur.getMotDePasse(),ancien.getMotDePasse())) throw new UtilisateurException("Mot de passe incorecte.");
+		if(!nouveau.equals(confirme)) throw new UtilisateurException("Les mots de passe ne correspondent pas.");
+		String hash = BCrypt.hashpw(nouveau, BCrypt.gensalt(12));
+		utilisateur.setMotDePasse(hash);
+		utilisateurdao.modifier(utilisateur);
+	}
+	
+	public void modifierProfil(Utilisateur utilisateur) throws UtilisateurException, SQLException {
+		if(utilisateurdao.trouverParId(utilisateur.getId()) == null) throw new UtilisateurException("Aucun utilisateur cible. ");
+		if(utilisateurdao.ExisteEmail(utilisateur.getEmail())) throw new UtilisateurException("Cet e-mail est déjà utilisé. ");
+		utilisateurdao.modifier(utilisateur);
+	}
+	
 	public void login(HttpServletRequest request, HttpServletResponse response,String email, String mot_de_passe) throws UtilisateurException, SQLException {
 		Utilisateur utilisateur = utilisateurdao.trouverParEmail(email);
 		

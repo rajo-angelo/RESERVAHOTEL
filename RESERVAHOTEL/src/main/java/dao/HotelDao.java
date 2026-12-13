@@ -201,7 +201,7 @@ public class HotelDao {
 		ArrayList<Hotel> liste = new ArrayList<>();
 		UtilisateurDao utilisateurdao = new UtilisateurDao();
 		
-		String sql = creationRequette(hotel,"selection");
+		String sql = creationRequette(hotel,"rechercher");
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
