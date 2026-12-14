@@ -6,8 +6,12 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import service.UtilisateurService;
 
 import java.io.IOException;
+import java.sql.SQLException;
+
+import exception.UtilisateurException;
 
 /**
  * Servlet implementation class LogoutServlet
@@ -15,7 +19,7 @@ import java.io.IOException;
 @WebServlet("/logout")
 public class LogoutServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-       
+	private final UtilisateurService utilisateurservice = new UtilisateurService();       
     /**
      * @see HttpServlet#HttpServlet()
      */
@@ -35,15 +39,16 @@ public class LogoutServlet extends HttpServlet {
 	/**
 	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
 	 */
-	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException {
 		// TODO Auto-generated method stub
-        HttpSession session = request.getSession(false);
-    	
-        if(session !=null){
-            session.invalidate();
-        }
-	      
-        response.sendRedirect(request.getContextPath() + "/login");
+
+		utilisateurservice.logout(request, response);
+		try {
+			response.sendRedirect(request.getContextPath() + "/login");
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			throw new ServletException(e);
+		}   
 	}
 
 }

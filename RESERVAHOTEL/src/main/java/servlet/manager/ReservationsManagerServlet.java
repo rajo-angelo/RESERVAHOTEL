@@ -77,7 +77,21 @@ public class ReservationsManagerServlet extends HttpServlet {
 	 */
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		doGet(request, response);
+		Reservation reservation = new Reservation();
+		
+		try {
+			reservation.setStatut(request.getParameter("action"));
+			reservation.setId(Integer.parseInt(request.getParameter("id")));
+			reservationservice.modifier(reservation);
+			System.out.println(request.getParameter("action") + " de reservation");
+			response.sendRedirect(request.getContextPath() + "/manager/reservations");
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			throw new ServletException(e);
+		} catch (ReservationException e) {
+			// TODO Auto-generated catch block
+			throw new ServletException(e);
+		}
 	}
 	
 	private Hotel monHotel(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException

@@ -1,5 +1,6 @@
 package service;
 
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
@@ -15,6 +16,7 @@ import model.Utilisateur;
 
 public class UtilisateurService {
 	private final UtilisateurDao  utilisateurdao = new UtilisateurDao();
+
 	public ArrayList<Utilisateur> liste() throws SQLException, UtilisateurException {
 		return utilisateurdao.tousUtilisateurs();
 	}
@@ -48,15 +50,24 @@ public class UtilisateurService {
 		
         if (utilisateur != null && mot_de_passe != null && BCrypt.checkpw(mot_de_passe, utilisateur.getMotDePasse())) {
             HttpSession session = request.getSession();
-            request.changeSessionId();                      // nouvel identifiant de session
+            request.changeSessionId();                      
             session.setAttribute("utilisateur", utilisateur);
-            session.setMaxInactiveInterval(1 * 60);    // expire après 30 min d'inactivité
+            session.setMaxInactiveInterval(30 * 60);    
         } else {
         	throw new UtilisateurException("Email ou mot de passe incorrect.");
+        }
+	}
+	
+	public void logout(HttpServletRequest request, HttpServletResponse response)  {
+        HttpSession session = request.getSession(false);
+    	
+        if(session !=null){
+            session.invalidate();
         }
 	}
 	
 	public Utilisateur trouver(Utilisateur utilisateur) throws UtilisateurException, SQLException {
 		return utilisateurdao.trouver(utilisateur);
 	}
+		
 }

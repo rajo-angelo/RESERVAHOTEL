@@ -37,6 +37,10 @@ public class ReservationService {
 		}
 	}
 	
+	public void modifier(Reservation reservation) throws SQLException {
+		reservationdao.modifier(reservation);
+	}
+	
 	public Reservation AvantReservation(Reservation reservation) throws SQLException, ReservationException {
 		try {
 			
@@ -73,6 +77,10 @@ public class ReservationService {
 		ArrayList<Reservation> reservations = new ArrayList<>();
 		ArrayList<Reservation> liste = new ArrayList<>();
 		try {
+			if(hotel.getChambres() == null || hotel.getChambres().isEmpty()) {
+				return liste;
+			}
+			
 			for (Chambre chambre : hotel.getChambres()) {
 				Reservation reservation = new Reservation(chambre);
 				reservations = reservationdao.rechercherAvecChambreDeHotel(reservation);
@@ -92,6 +100,11 @@ public class ReservationService {
 		ArrayList<Reservation> liste = new ArrayList<>();
 		System.out.println("STATUT DE RESERVATION : "+ reservation.getStatut() + " ET DATE DE RESERVATION " + reservation.getDateReservation());
 		try {
+			
+			if(hotel.getChambres() == null || hotel.getChambres().isEmpty()) {
+				return liste;
+			}
+			
 			for (Chambre chambre : hotel.getChambres()) {
 				reservation.setChambre(chambre);
 				reservations = reservationdao.rechercherAvecChambreDeHotel(reservation);
@@ -110,14 +123,20 @@ public class ReservationService {
 	public ArrayList<Reservation> listeReservatonEnAttentDansHotel(Hotel hotel) throws ReservationException , SQLException{
 		ArrayList<Reservation> reservations = new ArrayList<>();
 		ArrayList<Reservation> liste = new ArrayList<>();
+		
 		try {
+			if(hotel.getChambres() == null || hotel.getChambres().isEmpty()) {
+				return liste;
+			}
+			
 			for (Chambre chambre : hotel.getChambres()) {
 				Reservation reservation = new Reservation(chambre);
 				reservation.setStatut("en_attent");
 				reservations = reservationdao.rechercherAvecChambreDeHotel(reservation);
 				if(reservations == null || reservations.isEmpty()) continue;
 				liste.addAll(reservations);
-			}	
+			}
+			
 			return liste;
 		} catch (  UtilisateurException | ClientException | ChambreException | HotelException
 				| ManagerException e) {
@@ -131,6 +150,10 @@ public class ReservationService {
 		ArrayList<Reservation> reservations = new ArrayList<>();
 		ArrayList<Reservation> liste = new ArrayList<>();
 		try {
+			if(hotel.getChambres() == null || hotel.getChambres().isEmpty()) {
+				return liste;
+			}
+			
 			for (Chambre chambre : hotel.getChambres()) {
 				Reservation reservation = new Reservation(chambre);
 				String date = LocalDateTime.now().toString();
@@ -139,7 +162,8 @@ public class ReservationService {
 
 				if(reservations == null || reservations.isEmpty()) continue;
 				liste.addAll(reservations);
-			}	
+			}
+			
 			return liste;
 		} catch (  UtilisateurException | ClientException | ChambreException | HotelException
 				| ManagerException e) {
@@ -152,6 +176,11 @@ public class ReservationService {
 		ArrayList<Reservation> reservations = new ArrayList<>();
 		ArrayList<Reservation> liste = new ArrayList<>();
 		try {
+			
+			if(hotel.getChambres() == null || hotel.getChambres().isEmpty()) {
+				return liste;
+			}
+			
 			for (Chambre chambre : hotel.getChambres()) {
 				Reservation reservation = new Reservation(chambre);
 				reservation.setStatut("confirme");

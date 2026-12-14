@@ -8,6 +8,7 @@
     <p class="muted">Créez un compte pour réserver une chambre.</p>
     <c:if test="${not empty message}"><div class="alert alert-error" role="alert"><c:out value="${message}"/></div></c:if>
     <form action="${ctx}/inscription" method="post" data-match>
+		<input type="hidden" name="role" value="client">
       <div class="field"><label for="nom">Nom complet</label>
         <input id="nom" name="nom" value="<c:out value='${utilisateur.getNom()}'/>" maxlength="100" autocomplete="name" required></div>
       <div class="field"><label for="email">Email</label>
@@ -18,7 +19,7 @@
         <input id="confirme" type="password" name="confirme"  autocomplete="new-password" required></div>
       <button class="btn btn-primary" type="submit" style="width:100%">Créer mon compte</button>
     </form>
-    <p class="mt small">Vous gérez un hôtel ? <a href="${ctx}/partner/register">Créer un compte partenaire</a></p>
+    <p class="mt small">Vous gérez un hôtel ? <a href="${ctx}/partenaire/inscription">Créer un compte partenaire</a></p>
     <p class="small">Déjà inscrit ? <a href="${ctx}/login">Se connecter</a></p>
   </div>
 </div>

@@ -52,7 +52,8 @@ public class HotelDetailServlet extends HttpServlet {
 					hotel = hotelservice.rechercheChambreDisponibleDanshotel(hotel, reservation);	
 				} catch (ReservationException e) {
 					System.out.println("Erreur de rechercha en reservation :"+ e.getMessage() + request.getParameter("arrive"));
-					hotel = hotelservice.trouver(hotel);
+					
+					hotel = hotelservice.trouverValideAveChambreDisponible(hotel);
 				}
 				
 			} catch (HotelException e) {

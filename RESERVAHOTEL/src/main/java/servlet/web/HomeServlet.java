@@ -15,7 +15,7 @@ import exception.HotelException;
 /**
  * Servlet implementation class HomeServlet
  */
-@WebServlet("/home")
+@WebServlet(urlPatterns = {"","/home"})
 public class HomeServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
        

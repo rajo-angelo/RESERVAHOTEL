@@ -11,6 +11,7 @@ import model.Client;
 import model.Hotel;
 import model.Reservation;
 import model.Utilisateur;
+import service.HotelService;
 import service.ReservationService;
 
 import java.io.IOException;
@@ -29,7 +30,7 @@ public class ReservationServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	
 	private final ReservationService reservationservice = new ReservationService();
-       
+	private final HotelService hotelservice = new HotelService();       
     /**
      * @see HttpServlet#HttpServlet()
      */
@@ -43,27 +44,32 @@ public class ReservationServlet extends HttpServlet {
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		Reservation reservation = new Reservation();
+		Reservation reservation = new Reservation(true);
 		Chambre chambre = new Chambre();
 		
 		String idStr = request.getParameter("idChambre");
-		int idChambre = Integer.parseInt(idStr);
+		
 		
         HttpSession session = request.getSession(false);
         Utilisateur utilisateur = (Utilisateur) session.getAttribute("utilisateur");
         Client client = new Client();
+        
 		try {
-			client.setId(utilisateur.getId());
+			int idChambre = Integer.parseInt(idStr);
 			chambre.setId(idChambre);	
+			chambre = hotelservice.trouverChambreEnDetail(chambre);
+			reservation.setChambre(chambre);
+			client.setId(utilisateur.getId());
+			reservation.setClient(client);
 			reservation.setDateDepart(request.getParameter("depart"));
 			reservation.setDateExpiration(request.getParameter("arrive"));
-			reservation.setChambre(chambre);
-			reservation.setClient(client);
 			reservation =	reservationservice.AvantReservation(reservation);
 			request.setAttribute("reservation", reservation);
 			request.getRequestDispatcher("/WEB-INF/views/client/formulairereservation.jsp").forward(request, response);
-			} catch (ChambreException | ReservationException | UtilisateurException e) {
-				System.out.println("Erreur dans la recherche d'hotel : " + e.getMessage());
+			} catch (ChambreException | ReservationException | UtilisateurException | HotelException e) {
+				request.setAttribute("reservation", reservation);
+				request.setAttribute("erreur", e.getMessage());
+				request.getRequestDispatcher("/WEB-INF/views/client/formulairereservation.jsp").forward(request, response);
 			} catch (SQLException e) {
 				// TODO Auto-generated catch block
 				throw new ServletException(e);
@@ -76,7 +82,7 @@ public class ReservationServlet extends HttpServlet {
 	 */
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		Reservation reservation = new Reservation();
+		Reservation reservation = new Reservation(true);
 		Chambre chambre = new Chambre();	
 		String idStr = request.getParameter("idChambre");
 		
@@ -86,20 +92,22 @@ public class ReservationServlet extends HttpServlet {
         Client client = new Client();
 		try {
 			int idChambre = Integer.parseInt(idStr);
+			chambre.setId(idChambre);
+			chambre = hotelservice.trouverChambreEnDetail(chambre);
+			reservation.setChambre(chambre);
 			client.setId(utilisateur.getId());
+			reservation.setClient(client);
 			chambre.setId(idChambre);	
 			reservation.setDateDepart(request.getParameter("depart"));
 			reservation.setDateExpiration(request.getParameter("arrive"));
-			reservation.setChambre(chambre);
-			reservation.setClient(client);
+			
 			reservationservice.creer(reservation);
-			request.setAttribute("message", "Reservation de chambre reussi!");
+			request.setAttribute("succes", "reservation reussi, veuiller attendre le menager pour confirmer !");
+			request.setAttribute("reservation", reservation);
 			request.getRequestDispatcher("/WEB-INF/views/client/formulairereservation.jsp").forward(request, response);
-			System.out.println("RESERVATION REUSSI !");
-			} catch (ChambreException | ReservationException | UtilisateurException e) {
-				request.setAttribute("message", e.getMessage());
+			} catch (ChambreException | ReservationException | UtilisateurException | HotelException e) {
+				request.setAttribute("erreur", e.getMessage());
 				request.setAttribute("reservation", reservation);
-				System.out.println("Erreur dans la recherche d'hotel : " + e.getMessage());
 			} catch (SQLException e) {
 				// TODO Auto-generated catch block
 				throw new ServletException(e);

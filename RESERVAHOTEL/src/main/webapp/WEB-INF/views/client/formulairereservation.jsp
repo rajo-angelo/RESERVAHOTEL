@@ -12,7 +12,8 @@
       <dt>Capacité</dt><dd>${reservation.getChambre().getCapacite()} personne(s)</dd>
       <dt>Prix</dt><dd><fmt:formatNumber value="${reservation.getChambre().getPrix()}" pattern="#,##0"/> Ar / heur</dd>
     </dl></div>
-    <c:if test="${not empty message}"><div class="alert alert-error" role="alert"><c:out value="${message}"/></div></c:if>
+    <c:if test="${not empty erreur}"><div class="alert alert-error" role="alert"><c:out value="${erreur}"/></div></c:if>
+    <c:if test="${not empty succes}"><div class="alert alert-succes" role="alert"><c:out value="${succes}"/></div></c:if>
     <form action="${ctx}/reservation/creer" method="post" data-price="${room.prixParNuit.toPlainString()}">
       <input type="hidden" name="idChambre" value="${reservation.getChambre().getId()}">
       <div class="two">
@@ -22,11 +23,24 @@
       </div>
       <div class="field"><label for="nb">Nombre de personnes</label>
         <input id="nb" type="number" name="nbPersonnes" min="1" max="${reservation.getChambre().getCapacite()}" value="${empty param.personnes ? 1 : param.personnes}" required></div>
-      <p><strong>Total estimé : <span id="total"> <c:out value="${ reservation.getPrixTotal()} }"></c:out> </span></strong></p>
+      <p><strong>Total estimé : <span id="total"> <c:out value="${ reservation.getPrixTotal()}"></c:out> </span></strong></p>
       <p class="muted small">Votre demande sera en attente jusqu'à la confirmation de l'hôtel.</p>
       <div class="btn-row">
-        <button class="btn btn-primary" type="submit">Envoyer la demande</button>
-        <a class="btn btn-outline" href="${ctx}/hotels/?idHotel=${reservation.getChambre().getHotel().getId()}">Retour</a>
+
+        <c:choose>
+		    <c:when test="${empty succes}">
+		         <button class="btn btn-primary" type="submit">Envoyer la demande</button>
+        
+       			 <a class="btn btn-outline" href="${ctx}/hotels/?idHotel=${reservation.getChambre().getHotel().getId()}">Retour</a>
+		    </c:when>
+		
+		    <c:otherwise>
+		       	<a class="btn btn-outline" href="${ctx}/hotels/?idHotel=${reservation.getChambre().getHotel().getId()}">
+		       		<button class="btn btn-primary" type="reset">OK</button>
+        		</a>
+		    </c:otherwise>
+		</c:choose>
+        
       </div>
     </form>
   </div>

@@ -32,8 +32,16 @@
           <td><span class="badge badge-${b.getStatut()}"></span></td>
           <td class="right">
             <c:if test="${b.getStatut() == 'en_attente'}">
-              <form action="${ctx}/manager/reservations/${b.id}/confirm" method="post"><button class="btn btn-primary btn-sm" type="submit">Confirmer</button></form>
-              <form action="${ctx}/manager/reservations/${b.id}/refuse" method="post" data-confirm="Refuser cette demande ?"><button class="btn btn-danger btn-sm" type="submit">Refuser</button></form>
+              <form action="${ctx}/manager/reservations" method="post">
+              	<input  type="hidden" value="confirmee" name="action">
+              	<input type="hidden"  value='<c:out value="${b.getId() }"></c:out>' name="id">
+              	<button class="btn btn-primary btn-sm" type="submit">Confirmer</button>
+              </form>
+              <form action="${ctx}/manager/reservations" method="post" data-confirm="Refuser cette demande ?">
+              	<input type="hidden"  value="refusee" name="action">
+              	<input  type="hidden" value='<c:out value="${b.getId() }"></c:out>' name="id">
+              	<button class="btn btn-danger btn-sm" type="submit">Refuser</button>
+              </form>
             </c:if>
           </td>
         </tr>

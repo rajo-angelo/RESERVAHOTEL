@@ -17,7 +17,6 @@ import exception.ReservationException;
 import exception.UtilisateurException;
 import model.Chambre;
 import model.Client;
-import model.Hotel;
 import model.Reservation;
 
 public class ReservationDao {
@@ -244,6 +243,38 @@ public class ReservationDao {
 
 	}
 	
+	public void modifier(Reservation reservation) throws SQLException {
+		
+		String sql = creationRequette(reservation,"modifier");
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+			preparationRequette(ps, reservation,"modifier");
+			
+			ps.executeUpdate();
+
+			}
+
+	}
+	
+	public int terminerReservationsPassees() throws SQLException{
+		String sql = "UPDATE reservations SET statut = 'terminee' WHERE statut = 'confirmee' AND date_arrive < CURDATE()";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+			return ps.executeUpdate();
+			}
+	}
+	
+	public int expirerReservationSansReponse(int heurs) throws SQLException{
+		String sql = "UPDATE reservations SET statut = 'expiree' WHERE statut = 'en_attente' AND date_reservation < NOW() - INTERVAL ? HOUR";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+			ps.setInt(1, heurs);
+			return ps.executeUpdate();
+			}
+	}
 	
 	private Reservation remplirReservation(ResultSet res) throws ReservationException, SQLException {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");

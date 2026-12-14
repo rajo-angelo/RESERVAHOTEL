@@ -37,7 +37,6 @@ public class LoginServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
 		request.setCharacterEncoding("UTF-8");
-		System.out.print("Ato min'ny login");
 	    request.getRequestDispatcher("/WEB-INF/views/public/login.jsp").forward(request, response);
 	}
 
@@ -53,7 +52,7 @@ public class LoginServlet extends HttpServlet {
 			response.sendRedirect(request.getContextPath() + "/home");
 		} catch (UtilisateurException e) {
 			// TODO Auto-generated catch block
-			request.setAttribute("message", e.getMessage());
+			request.setAttribute("erreur", e.getMessage());
 			request.setAttribute("email", request.getParameter("email"));
 			request.getRequestDispatcher("/WEB-INF/views/public/login.jsp").forward(request, response);
 		} catch (SQLException e) {

@@ -46,6 +46,7 @@ public class InscriptionServlet extends HttpServlet {
 		Utilisateur utilisateur = new Utilisateur();
 		utilisateur = new Utilisateur();
 		try {
+			utilisateur.setRole(request.getParameter("role"));
 			utilisateur.setNom(request.getParameter("nom"));
 			utilisateur.setEmail(request.getParameter("email"));
 			utilisateur.setMotDePasse(request.getParameter("motdepasse"));
@@ -54,7 +55,7 @@ public class InscriptionServlet extends HttpServlet {
 		} catch (UtilisateurException e) {
 			// TODO Auto-generated catch block
 			request.setAttribute("utilisateur", utilisateur);
-			request.setAttribute("message", e.getMessage());
+			request.setAttribute("erreur", e.getMessage());
 			request.getRequestDispatcher("/WEB-INF/views/public/inscription.jsp").forward(request, response);
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block

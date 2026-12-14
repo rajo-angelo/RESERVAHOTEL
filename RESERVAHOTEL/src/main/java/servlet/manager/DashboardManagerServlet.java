@@ -44,9 +44,11 @@ public class DashboardManagerServlet extends HttpServlet {
 		// TODO Auto-generated method stub
 		try {
 			Hotel hotel = monHotel(request,response);
-			request.setAttribute("hotel", hotel);
-			request.setAttribute("enAttente", reservationservice.listeReservatonEnAttentDansHotel(hotel));
-			request.setAttribute("arrivees", reservationservice.ReservatonAujourdHuiDansHotel(hotel));
+			if(hotel != null) {
+				request.setAttribute("hotel", hotel);
+				request.setAttribute("enAttente", reservationservice.listeReservatonEnAttentDansHotel(hotel));
+				request.setAttribute("arrivees", reservationservice.ReservatonAujourdHuiDansHotel(hotel));
+			}
 			request.getRequestDispatcher("/WEB-INF/views/manager/dashboard.jsp").forward(request, response);
 		} catch (UtilisateurException | HotelException | ManagerException | SQLException   | ReservationException e) {
 			// TODO Auto-generated catch block
@@ -71,7 +73,6 @@ public class DashboardManagerServlet extends HttpServlet {
 		Hotel hotel = new Hotel();
 		manager.setId(utilisateur.getId());
 		hotel.setManager(manager);
-			
 		return hotelservice.trouver(hotel);
 	}
 

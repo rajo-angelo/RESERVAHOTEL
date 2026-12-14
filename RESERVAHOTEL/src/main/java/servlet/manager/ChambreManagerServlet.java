@@ -90,7 +90,10 @@ public class ChambreManagerServlet extends HttpServlet {
 			
 		case "liste":
 			try {
-				request.setAttribute("chambres", monHotel(request,response).getChambres());
+				Hotel hotel = monHotel(request,response);
+				if(hotel != null) {
+					request.setAttribute("chambres", monHotel(request,response).getChambres());
+				}
 			} catch (ManagerException | UtilisateurException | HotelException e) {
 				// TODO Auto-generated catch block
 				request.setAttribute("message", e.getMessage());
@@ -139,7 +142,6 @@ public class ChambreManagerServlet extends HttpServlet {
 			String statut = request.getParameter("active");
 			try {
 				chambre.setHotel(monHotel(request, response));
-				System.out.println("HOTEL DANS LA CREATION DE CHAMBRE "+monHotel(request, response).getNom());
 				chambre.setPrix(Double.parseDouble(request.getParameter("prix")));
 				chambre.setType(request.getParameter("type"));
 				chambre.setNom(request.getParameter("nom"));

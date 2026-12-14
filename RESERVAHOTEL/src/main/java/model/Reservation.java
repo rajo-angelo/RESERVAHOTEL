@@ -21,8 +21,14 @@ public class Reservation {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     public Reservation() {
-        this.date_reservation = LocalDateTime.now();
-        this.statut = "en_attente";
+
+    }
+    
+    public Reservation(boolean pardefaut) {
+    	if(pardefaut) {
+            this.date_reservation = LocalDateTime.now();
+            this.statut = "en_attente";
+    	}
     }
     
     public Reservation(Client client) throws ReservationException {
@@ -109,7 +115,6 @@ public class Reservation {
         	date_depart =date_depart.replace("T"," ");
             LocalDateTime debut = LocalDateTime.parse(date_depart, FORMATTER);
             if (this.date_reservation != null && debut.isBefore(this.date_reservation)) {
-            	System.out.println("Date reservation : " + this.getDateReservation() + " date reservez :" + debut);
                 throw new ReservationException("La date réservée ne peut pas être antérieure au moment de la commande !");
             }
             this.date_depart = debut;
@@ -145,7 +150,6 @@ public class Reservation {
         }
         try {
         	date_expiration = date_expiration.replace("T", " ");
-        	System.out.println(date_expiration);
             LocalDateTime fin = LocalDateTime.parse(date_expiration, FORMATTER);
             if (this.date_depart != null && date_depart.isAfter(fin)) {
                 throw new ReservationException("La date d'expiration ne peut pas être antérieure a la  de depart !");

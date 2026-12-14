@@ -24,7 +24,7 @@
     <label class="checkline"><input type="checkbox" name="active" value="true" ${  chambre.getStatut() == "disponible" ? 'checked' : ''}> Chambre disponible à la réservation</label>
     <div class="btn-row">
       <button class="btn btn-primary" type="submit">Enregistrer</button>
-      <a class="btn btn-outline" href="${ctx}/manager/rooms">Annuler</a>
+      <a class="btn btn-outline" href="${ctx}/manager/chambre/liste">Annuler</a>
     </div>
   </form>
 </div>

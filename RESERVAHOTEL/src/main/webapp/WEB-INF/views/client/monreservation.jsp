@@ -22,8 +22,9 @@
             <td><span class="badge badge-${r.getStatut()}"></span></td>
             <td class="right">
               <c:if test="${r.getStatut() == 'en_attente' || r.getStatut() == 'confirmee'}">
-                <form action="${ctx}/reservation/annuler" method="post" data-confirm="Annuler cette réservation ?">
+                <form action="${ctx}/client/reservations" method="post" data-confirm="Annuler cette réservation ?">
                   <input type="hidden" name="id" value="${r.getId()}">
+                  <input type="hidden" name="action" value="annulee">
                   <button class="btn btn-danger btn-sm" type="submit">Annuler</button>
                 </form>
               </c:if>

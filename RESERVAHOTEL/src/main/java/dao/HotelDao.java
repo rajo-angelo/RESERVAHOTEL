@@ -30,7 +30,7 @@ public class HotelDao {
 			preparationRequette(ps,hotel,"selection");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"), res.getString("ville"),res.getString("adresse"),res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);
 				liste.add(hotel);
 			}
 		}
@@ -56,7 +56,7 @@ public class HotelDao {
 				int idManager = res.getInt("id_manager");
 				Utilisateur utilisateur = new Utilisateur();
 				utilisateur.setId(idManager);
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
 				chambre.setHotel(hotel);
 				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
@@ -87,7 +87,7 @@ public class HotelDao {
 				int idManager = res.getInt("id_manager");
 				Utilisateur utilisateur = new Utilisateur();
 				utilisateur.setId(idManager);
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);				
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
 				chambre.setHotel(hotel);
 				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
@@ -117,13 +117,12 @@ public class HotelDao {
 				int idManager = res.getInt("id_manager");
 				Utilisateur utilisateur = new Utilisateur();
 				utilisateur.setId(idManager);
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
 				chambre.setHotel(hotel);
-				System.out.println(" HOTEL ");
+				chambre.setStatut("disponible");
 				ArrayList<Chambre> chambres = chambredao.rechercherChambreDisponible(chambre,reservation);
 				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
-				System.out.println(" HOTEL APRES CHARGEMENT CHAMBRE DISPO ");
 				liste.add(hotel);
 				
 			}
@@ -139,6 +138,7 @@ public class HotelDao {
 		ChambreDao chambredao = new ChambreDao();
 		Chambre chambre = new Chambre();
 		Hotel hotel = new Hotel();
+		hotel.setStatut("validee");
 		String sql = creationRequette(hotel,"rechercher");
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
@@ -150,13 +150,12 @@ public class HotelDao {
 				int idManager = res.getInt("id_manager");
 				Utilisateur utilisateur = new Utilisateur();
 				utilisateur.setId(idManager);
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
 				chambre.setHotel(hotel);
-				System.out.println(" HOTEL ");
+				chambre.setStatut("disponible");
 				ArrayList<Chambre> chambres = chambredao.rechercherChambreDisponible(chambre,reservation);
 				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
-				System.out.println(" HOTEL APRES CHARGEMENT CHAMBRE DISPO ");
 				liste.add(hotel);
 				
 			}
@@ -182,9 +181,10 @@ public class HotelDao {
 				int idManager = res.getInt("id_manager");
 				Utilisateur utilisateur = new Utilisateur();
 				utilisateur.setId(idManager);
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);				
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
 				chambre.setHotel(hotel);
+				chambre.setStatut("disponible");
 				System.out.println(" HOTEL ");
 				ArrayList<Chambre> chambres = chambredao.rechercherChambreDisponible(chambre,reservation);
 				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
@@ -211,7 +211,7 @@ public class HotelDao {
 				int idManager = res.getInt("id_manager");
 				Utilisateur utilisateur = new Utilisateur();
 				utilisateur.setId(idManager);
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
 
 				liste.add(hotel);
@@ -233,7 +233,7 @@ public class HotelDao {
 			preparationRequette(ps,hotel,"rechercher");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);
 				chambre.setHotel(hotel);
 				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
 				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
@@ -261,7 +261,7 @@ public class HotelDao {
 				int idManager = res.getInt("id_manager");
 				Utilisateur utilisateur = new Utilisateur();
 				utilisateur.setId(idManager);
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
 				chambre.setHotel(hotel);
 				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
@@ -280,7 +280,7 @@ public class HotelDao {
 			preparationRequette(ps,hotel,"rechercher");
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);
 				return hotel;
 			}
 		}
@@ -301,9 +301,8 @@ public class HotelDao {
 				int idManager = res.getInt("id_manager");
 				Utilisateur utilisateur = new Utilisateur();
 				utilisateur.setId(idManager);
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
-				chambre.setHotel(hotel);
 				return hotel;
 			}
 		}
@@ -321,7 +320,7 @@ public class HotelDao {
 			preparationRequette(ps,hotel,"rechercher");
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				hotel = remplireHotel(res);
 				chambre.setHotel(hotel);
 				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
 				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
@@ -330,6 +329,29 @@ public class HotelDao {
 		}
 		return null;
 	}
+	
+	
+	public Hotel trouverAvecChambreDisponible(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException {
+		String sql = creationRequette(hotel,"rechercher");
+		ChambreDao chambredao = new ChambreDao();
+		Chambre chambre = new Chambre();
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"rechercher");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				hotel = remplireHotel(res);
+				chambre.setHotel(hotel);
+				chambre.setStatut("disponible");
+				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
+				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
+				return hotel;
+			}
+		}
+		return null;
+	}
+	
 	
 	
 	
@@ -343,7 +365,7 @@ public class HotelDao {
 			ps.setInt(1, Id);
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				Hotel hotel = new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("cle"));
+				Hotel hotel = remplireHotel(res);
 				return hotel;
 			}
 		}
@@ -355,35 +377,35 @@ public class HotelDao {
 	
 	
 	
-	
+	private Hotel remplireHotel(ResultSet res) throws HotelException, SQLException {
+		return new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("statut"));
+	}
 	
 	
 	
 	public void ajouter(Hotel hotel) throws SQLException {
-		String sqlHotel = creationRequette(hotel,"ajouter");
-		String sqlManager = "UPDATE utilisateurs SET role = ? WHERE id = ? ";
-		try(Connection conn = ConnexionBd.getConnection()){
-			conn.setAutoCommit(false);
-				
-			try {
-				try (PreparedStatement ps = conn.prepareStatement(sqlManager)){
-					ps.setString(1, "manager");
-					ps.setInt(2, hotel.getManager().getId());
-					ps.executeUpdate();
-				}
-					
-				try (PreparedStatement ps = conn.prepareStatement(sqlHotel)){
+		String sql = creationRequette(hotel,"ajouter");
+
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
 					preparationRequette(ps,hotel,"ajouter");
 					ps.executeUpdate();
-				}
-				
-				conn.commit();
-					
-			} catch (SQLException e) {
-				conn.rollback();                             // on annule tout en cas d'erreur
-		        throw e;
-		    }
-		}
+			}
+
+		
+	}
+	
+	
+	public void modifier(Hotel hotel) throws SQLException {
+		String sql = creationRequette(hotel,"modifier");
+
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+					preparationRequette(ps,hotel,"modifier");
+					ps.executeUpdate();
+			}	
 	}
 	
 	
@@ -421,12 +443,12 @@ public class HotelDao {
 		}
 		
 		if(hotel.getStatut() != null && !hotel.getStatut().isBlank()) {
-			ps.setString(index, assigne + hotel.getStatut()  + assigne);
+			ps.setString(index,  hotel.getStatut()  );
 			index ++ ;
 		}
 		
 		if(hotel.getManager() != null) {
-			ps.setString(index, assigne + hotel.getManager().getId() + assigne);
+			ps.setInt(index,  hotel.getManager().getId());
 			index ++ ;
 		}
 		

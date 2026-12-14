@@ -1,8 +1,8 @@
 </main>
 <footer>
   <div class="footer-in">
-    <span>&copy; 2026 RESERVAHOTEL. RÃ©servez votre sÃ©jour Ã  Madagascar.</span>
-    <span><a href="${ctx}/hotels">HÃ´tels</a> &nbsp; <a href="${ctx}/partner/register">Inscrire mon hÃ´tel</a></span>
+    <span>&copy; 2026 RESERVAHOTEL. Réservez votre séjour à  Madagascar.</span>
+    <span><a href="${ctx}/hotels">Hôtels</a> &nbsp; <a href="${ctx}/manager/inscription">Inscrire mon hôtel</a></span>
   </div>
 </footer>
 <script src="${ctx}/assets/js/main.js"></script>

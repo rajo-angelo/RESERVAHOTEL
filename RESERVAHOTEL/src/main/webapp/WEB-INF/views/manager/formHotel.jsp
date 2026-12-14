@@ -10,7 +10,8 @@
 <c:if test="${empty hotel}"><div class="alert alert-info">Renseignez les informations de votre hôtel. Il sera publié après validation.</div></c:if>
 <c:if test="${not empty erreur}"><div class="alert alert-error" role="alert"><c:out value="${erreur}"/></div></c:if>
 <div class="form-card wide" style="margin:0">
-  <form action="${ctx}/manager/hotel" method="post">
+  <form action="${ctx}/manager/hotel/enregistrer" method="post">
+  	 <c:if test="${not empty hotel}"><input  name="id" value="${hotel.getId()}"></c:if>
     <div class="field"><label for="nom">Nom de l'hôtel</label><input id="nom" name="nom" value="<c:out value='${hotel.getNom()}'/>" maxlength="150" required></div>
     <div class="two">
       <div class="field"><label for="ville">Ville</label><input id="ville" name="ville" value="<c:out value='${hotel.getVille()}'/>" maxlength="100" required></div>

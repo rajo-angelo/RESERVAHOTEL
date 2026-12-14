@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.Client;
+import model.Reservation;
 import model.Utilisateur;
 import service.ReservationService;
 
@@ -20,7 +21,7 @@ import exception.UtilisateurException;
 /**
  * Servlet implementation class ReservationClientServlet
  */
-@WebServlet("/client/reservation/*")
+@WebServlet("/client/reservations")
 public class ReservationClientServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	
@@ -41,53 +42,42 @@ public class ReservationClientServlet extends HttpServlet {
 		// TODO Auto-generated method stub
 		request.setCharacterEncoding("UTF-8");
 		
-		
-		String pathInfo = request.getPathInfo();
-		if(pathInfo =="" || pathInfo=="/") {
-			response.sendRedirect(request.getContextPath()+"client/resevation/liste");
+		try {
+			Client client = moi(request,response);
+			request.setAttribute("reservations", reservationservice.monReservation(client));
+		} catch (ReservationException | UtilisateurException e) {
+			throw new ServletException(e);
 			
-			return;
+		} catch( SQLException  e) {
+			throw new ServletException(e);
 		}
+
 		
-		String[] segments = pathInfo.split("/");
-		
-		if(segments.length <2) {
-			response.sendRedirect(request.getContextPath() + "client/reservation/liste");
-			return ;
-		}
-		
-		switch(segments[1]) {
-		
-			
-		case "liste":
-		
-			try {
-				Client client = moi(request,response);
-				System.out.println("Id client actifs : "+ client.getId());
-				request.setAttribute("reservations", reservationservice.monReservation(client));
-			} catch (ReservationException | UtilisateurException e) {
-				throw new ServletException(e);
-				
-			} catch( SQLException  e) {
-				throw new ServletException(e);
-			}
-	
-			
-	        request.getRequestDispatcher("/WEB-INF/views/client/monreservation.jsp").forward(request, response);
-			break;
-			
-		default:
-	
-			break;
-		}
+        request.getRequestDispatcher("/WEB-INF/views/client/monreservation.jsp").forward(request, response);
+
 	}
+	
 
 	/**
 	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
 	 */
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		doGet(request, response);
+		Reservation reservation = new Reservation();
+		
+		try {
+			reservation.setStatut(request.getParameter("action"));
+			reservation.setId(Integer.parseInt(request.getParameter("id")));
+			reservationservice.modifier(reservation);
+			System.out.println(request.getParameter("action") + " de reservation");
+			response.sendRedirect(request.getContextPath() + "/client/reservations");
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			throw new ServletException(e);
+		} catch (ReservationException e) {
+			// TODO Auto-generated catch block
+			throw new ServletException(e);
+		}
 	}
 	
 	private Client moi(HttpServletRequest request, HttpServletResponse response) throws UtilisateurException, IOException {
