@@ -128,7 +128,7 @@ public class HotelService {
 	public Hotel trouverValideAveChambreDisponible(Hotel hotel) throws HotelException , SQLException{
 		
 		try {
-			hotel.setStatut("validee");
+			hotel.setStatut("valide");
 			return hoteldao.trouverAvecChambreDisponible(hotel);
 		} catch (UtilisateurException  | ManagerException  | ChambreException e) {
 			throw new HotelException(e.getMessage());
@@ -161,7 +161,7 @@ public class HotelService {
 	
 	public ArrayList<Hotel> rechecherHotelDisponible(Hotel hotel, Reservation reservation) throws HotelException, SQLException   {
 		try {
-			hotel.setStatut("validee");
+			hotel.setStatut("valide");
 			return hoteldao.rechercherHotelDisponibleEnDetail(hotel, reservation);
 			
 		} catch ( HotelException | ManagerException | ChambreException | UtilisateurException e) {
@@ -173,7 +173,7 @@ public class HotelService {
 	public ArrayList<Hotel> rechecherHotelDisponible() throws HotelException, SQLException   {
 		try {
 			Hotel hotel = new Hotel();
-			hotel.setStatut("validee");
+			hotel.setStatut("valide");
 			return hoteldao.rechercherAvecManager(hotel);
 		} catch ( UtilisateurException  | HotelException | ManagerException | ChambreException e) {
 			// TODO Auto-generated catch block
@@ -184,7 +184,7 @@ public class HotelService {
 	
 	public ArrayList<Hotel> rechecherHotelDisponible(Hotel hotel) throws HotelException, SQLException   {
 		try {
-			hotel.setStatut("validee");
+			hotel.setStatut("valide");
 			return hoteldao.rechercherAvecManager(hotel);
 		} catch ( UtilisateurException  | HotelException | ManagerException | ChambreException e) {
 			// TODO Auto-generated catch block

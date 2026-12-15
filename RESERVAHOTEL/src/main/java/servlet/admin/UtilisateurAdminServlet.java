@@ -46,8 +46,9 @@ public class UtilisateurAdminServlet extends HttpServlet {
 		}
 		
 		try {
-			utilisateur.setRole(request.getParameter("role"));
-			utilisateurs = utilisateurservice.rechercher(utilisateur);
+				utilisateur.setRole(request.getParameter("role"));
+				utilisateurs = utilisateurservice.rechercher(utilisateur);
+				
 		} catch (UtilisateurException | SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();

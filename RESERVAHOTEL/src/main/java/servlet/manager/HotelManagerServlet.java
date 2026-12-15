@@ -122,7 +122,7 @@ public class HotelManagerServlet extends HttpServlet {
 	private Manager moi(HttpServletRequest request, HttpServletResponse response) throws UtilisateurException, ManagerException {
 		HttpSession session = request.getSession(false);
 		Utilisateur utilisateur = (Utilisateur) session.getAttribute("utilisateur");
-		Manager manager = new Manager(utilisateur.getId(),utilisateur.getRole(),utilisateur.getNom(),utilisateur.getEmail(),utilisateur.getMotDePasse());
+		Manager manager = new Manager(utilisateur.getId(),utilisateur.getRole(),utilisateur.getNom(),utilisateur.getEmail(),utilisateur.getMotDePasse(),utilisateur.getDateInscription());
 		return manager;
 	}
 }

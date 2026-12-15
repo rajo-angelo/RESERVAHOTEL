@@ -65,7 +65,6 @@ public class HotelDetailServlet extends HttpServlet {
 				throw new ServletException(e);
 			}
 		
-			System.out.println("Date depart  :"+ reservation.getDateDepart() +" et Date Expiration  " + reservation.getDateExpiration());
 			request.setAttribute("hotel", hotel);
 			request.setAttribute("reservation", reservation);
 			request.getRequestDispatcher("/WEB-INF/views/public/hotel-detail.jsp").forward(request, response);
