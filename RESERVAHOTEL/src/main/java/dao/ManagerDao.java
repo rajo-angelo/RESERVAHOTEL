@@ -8,14 +8,21 @@ import java.util.ArrayList;
 
 import config.ConnexionBd;
 import exception.ChambreException;
+import exception.ClientException;
 import exception.HotelException;
 import exception.ManagerException;
 import exception.UtilisateurException;
+import model.Client;
 import model.Hotel;
 import model.Manager;
 import model.Utilisateur;
 
 public class ManagerDao {
+	
+	private Manager remplireUtilisateur(ResultSet res) throws UtilisateurException, ManagerException, SQLException{
+		return new Manager(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"), res.getString("date_inscription"));
+
+	}
 	
 	public ArrayList<Manager> tousManager() throws SQLException, ManagerException, UtilisateurException{
 		ArrayList<Manager> liste = new ArrayList<>();
@@ -29,7 +36,7 @@ public class ManagerDao {
 			preparationRequette(ps,manager,"selection");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-					liste.add(new Manager(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe")));	
+				liste.add(remplireUtilisateur(res));
 			}
 		} 
 		
@@ -48,7 +55,7 @@ public class ManagerDao {
 			preparationRequette(ps,manager,"rechercher");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-					liste.add(new Manager(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe")));	
+				liste.add(remplireUtilisateur(res));
 			}
 		} 
 		
@@ -67,7 +74,7 @@ public class ManagerDao {
 			preparationRequette(ps,manager,"rechercher");
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				manager = new Manager(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+				manager = remplireUtilisateur(res);
 				Hotel hotel = new Hotel();
 				hotel.setManager(manager);
 				hotel = hoteldao.trouver(hotel);

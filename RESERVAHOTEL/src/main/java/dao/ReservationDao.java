@@ -18,6 +18,7 @@ import exception.UtilisateurException;
 import model.Chambre;
 import model.Client;
 import model.Reservation;
+import model.Utilisateur;
 
 public class ReservationDao {
 
@@ -229,6 +230,39 @@ public class ReservationDao {
 		return null;
 	}
 	
+	public int nombreTotalReservations() throws SQLException {
+		String sql = "SELECT COUNT(*) AS total FROM reservations ";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+			
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {				
+				return res.getInt("total");
+			}
+		}
+		
+		return 0;
+	}
+	
+	public int compterReservations(Reservation reservation) throws SQLException {
+		String sql = creationRequette(reservation,"compter");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+			
+			preparationRequette(ps, reservation,"comter");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {				
+				return res.getInt("total");
+			}
+		}
+		
+		return 0;
+	}
+	
 	public void creer(Reservation reservation) throws SQLException {
 		
 		String sql = creationRequette(reservation,"ajouter");
@@ -257,6 +291,11 @@ public class ReservationDao {
 
 	}
 	
+	
+	
+	
+	
+	
 	public int terminerReservationsPassees() throws SQLException{
 		String sql = "UPDATE reservations SET statut = 'terminee' WHERE statut = 'confirmee' AND date_arrive < CURDATE()";
 		try(Connection conn = ConnexionBd.getConnection();
@@ -267,13 +306,27 @@ public class ReservationDao {
 	}
 	
 	public int expirerReservationSansReponse(int heurs) throws SQLException{
-		String sql = "UPDATE reservations SET statut = 'expiree' WHERE statut = 'en_attente' AND date_reservation < NOW() - INTERVAL ? HOUR";
+		String sql = "UPDATE reservations SET statut = 'expiree' WHERE statut = 'en_attente' AND (date_reservation < NOW() - INTERVAL ? HOUR OR date_depart < NOW())";
 		try(Connection conn = ConnexionBd.getConnection();
-				PreparedStatement ps = conn.prepareStatement(sql)
+				PreparedStatement ps = conn.prepareStatement(sql);
 				){
 			ps.setInt(1, heurs);
 			return ps.executeUpdate();
 			}
+	}
+	
+	public int encoursReservation() throws SQLException{
+		String sql = "UPDATE reservations SET statut = 'en_cours' WHERE statut = 'confirmee' AND NOW() BETWEEN date_depart AND date_arrive";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+
+			return ps.executeUpdate();
+			}
+	}
+	
+	public int misAjoursAutomatiqueReservation(int heurs) throws SQLException {
+		return terminerReservationsPassees() + expirerReservationSansReponse(heurs) + encoursReservation();
 	}
 	
 	private Reservation remplirReservation(ResultSet res) throws ReservationException, SQLException {
@@ -295,7 +348,7 @@ public class ReservationDao {
 		// 3. Formater en String (en gérant le cas où la colonne est NULL en base)
 		String date_depart = (dateDepart != null) ? dateDepart.format(formatter) : "";
 		System.out.println(date_reservation + date_depart + date_arrive);
-		return new Reservation(res.getInt("id"), date_reservation, date_depart,date_arrive, res.getString("statut"),res.getDouble("prix_total"));	
+		return new Reservation(res.getInt("id"), date_reservation, date_depart,date_arrive, res.getString("statut"),res.getDouble("prix_total"), res.getInt("personnes"));	
 	}
 
 	
@@ -350,6 +403,12 @@ public class ReservationDao {
 			index ++ ;
 		}
 		
+		if(reservation.getPersonnes() > 0) {
+			if(action.equals("rechercher")) ps.setString(index, assigne + reservation.getPersonnes()  + assigne);
+			else ps.setDouble(index, reservation.getPersonnes());
+			index ++ ;
+		}
+		
 				
 		if(action.equals("modifier")) ps.setInt(index, reservation.getId());
 	}
@@ -364,6 +423,12 @@ public class ReservationDao {
 			separation = " ,";
 			assigne = "";
 		}
+		
+		if(action.equals("compter")) {
+			separation = " AND ";
+			assigne = " = ?";
+		}
+		
 		if(action.equals("ajouter")) {
 			separation = " ,";
 			assigne = "";
@@ -427,6 +492,12 @@ public class ReservationDao {
 		}
 		
 		
+		if(reservation.getPersonnes() > 0 ) {
+			sql = sql + ( index==0?" ":separation)  + " personnes "+ assigne;
+			index ++ ;
+		}
+		
+		
 		if(action.equals("modifier")) {
 			sql = "UPDATE reservations SET " + sql + " WHERE id = ?";
 		}
@@ -437,6 +508,10 @@ public class ReservationDao {
 		
 		if(action.equals("rechercher")) {
 			sql = "SELECT  * FROM reservations WHERE " + sql ;
+		}
+		
+		if(action.equals("compter")){
+			sql = "SELECT COUNT(*) AS total FROM reservations WHERE " + sql;
 		}
 		
 		if(action.equals("ajouter")) {
@@ -450,6 +525,10 @@ public class ReservationDao {
 		System.out.println("requette  reservations :  "+ sql);
 		return sql;
 	}
+	
+	
+	
+
 
 
 }

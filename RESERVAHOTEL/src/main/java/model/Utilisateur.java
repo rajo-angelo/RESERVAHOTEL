@@ -8,16 +8,18 @@ public class Utilisateur {
     protected String nom;
     protected String email;
     protected String mot_de_passe;
+    protected String date_inscription;
 
     public Utilisateur() {
     }
 
-    public Utilisateur(int id, String role, String nom, String email, String mot_de_passe) throws UtilisateurException {
+    public Utilisateur(int id, String role, String nom, String email, String mot_de_passe, String date_inscription) throws UtilisateurException {
         this.setId(id);
         this.setRole(role);
         this.setNom(nom);
         this.setEmail(email);
         this.setMotDePasse(mot_de_passe);
+        this.setDateInscription(date_inscription);
     }
 
     public int getId() {
@@ -52,6 +54,17 @@ public class Utilisateur {
             throw new UtilisateurException("Le nom de l'utilisateur est obligatoire !");
         }
         this.nom = nom;
+    }
+    
+    public void setDateInscription(String inscription) throws UtilisateurException {
+        if (inscription == null || inscription.isBlank()) {
+            throw new UtilisateurException("Le nom de l'utilisateur est obligatoire !");
+        }
+        this.date_inscription = inscription;
+    }
+    
+    public String getDateInscription() {
+        return date_inscription;
     }
 
     public String getEmail() {

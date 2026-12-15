@@ -38,6 +38,37 @@ public class HotelDao {
 		return liste;
 	}
 	
+	public int nombreTotalHotel() throws SQLException {
+		String sql = "SELECT COUNT(*) AS total FROM hotels";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				return res.getInt("total");
+			}
+		}
+		
+		return 0;
+	}
+	
+	public int compterHotel(Hotel hotel) throws SQLException {
+		String sql = creationRequette(hotel,"compter");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel, "compter");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				return res.getInt("total");
+			}
+		}
+		
+		return 0;
+	}
+	
 	
 	public ArrayList<Hotel> tousHotelEnDetail() throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
 		ArrayList<Hotel> liste = new ArrayList<>();
@@ -61,6 +92,31 @@ public class HotelDao {
 				chambre.setHotel(hotel);
 				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
 				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
+				liste.add(hotel);
+			}
+		}
+		
+		return liste;
+	}
+	
+	
+	public ArrayList<Hotel> tousHotelAvecManager() throws SQLException, UtilisateurException, HotelException, ManagerException{
+		ArrayList<Hotel> liste = new ArrayList<>();
+		Hotel hotel = new Hotel();
+		UtilisateurDao utilisateurdao = new UtilisateurDao();
+	
+		String sql = creationRequette(hotel,"selection");
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"selection");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				int idManager = res.getInt("id_manager");
+				Utilisateur utilisateur = new Utilisateur();
+				utilisateur.setId(idManager);
+				hotel = remplireHotel(res);
+				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
 				liste.add(hotel);
 			}
 		}
@@ -122,8 +178,11 @@ public class HotelDao {
 				chambre.setHotel(hotel);
 				chambre.setStatut("disponible");
 				ArrayList<Chambre> chambres = chambredao.rechercherChambreDisponible(chambre,reservation);
-				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
-				liste.add(hotel);
+				if(chambres != null && !chambres.isEmpty()) {
+					hotel.setChambre(chambres);
+					liste.add(hotel);
+				}
+				
 				
 			}
 		}
@@ -138,7 +197,7 @@ public class HotelDao {
 		ChambreDao chambredao = new ChambreDao();
 		Chambre chambre = new Chambre();
 		Hotel hotel = new Hotel();
-		hotel.setStatut("validee");
+		hotel.setStatut("valide");
 		String sql = creationRequette(hotel,"rechercher");
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
@@ -155,8 +214,10 @@ public class HotelDao {
 				chambre.setHotel(hotel);
 				chambre.setStatut("disponible");
 				ArrayList<Chambre> chambres = chambredao.rechercherChambreDisponible(chambre,reservation);
-				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
-				liste.add(hotel);
+				if(chambres != null && !chambres.isEmpty()) {
+					hotel.setChambre(chambres);
+					liste.add(hotel);
+				}				
 				
 			}
 		}
@@ -165,7 +226,6 @@ public class HotelDao {
 	}
 	
 	public Hotel trouverHotelDisponibleEnDetail(Hotel hotel,Reservation reservation) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
-		ArrayList<Hotel> liste = new ArrayList<>();
 		UtilisateurDao utilisateurdao = new UtilisateurDao();
 		ChambreDao chambredao = new ChambreDao();
 		Chambre chambre = new Chambre();
@@ -187,9 +247,11 @@ public class HotelDao {
 				chambre.setStatut("disponible");
 				System.out.println(" HOTEL ");
 				ArrayList<Chambre> chambres = chambredao.rechercherChambreDisponible(chambre,reservation);
-				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
-				System.out.println(" HOTEL APRES CHARGEMENT CHAMBRE DISPO ");
-				return hotel;
+				if(chambres != null && !chambres.isEmpty()) {
+					hotel.setChambre(chambres);
+					return hotel;
+				}
+				
 				
 			}
 		}
@@ -373,10 +435,7 @@ public class HotelDao {
 	}
 	
 	
-	
-	
-	
-	
+
 	private Hotel remplireHotel(ResultSet res) throws HotelException, SQLException {
 		return new Hotel(res.getInt("id"),res.getString("nom"),res.getString("ville"),res.getString("adresse"),  res.getString("description"),res.getString("statut"));
 	}
@@ -407,6 +466,8 @@ public class HotelDao {
 					ps.executeUpdate();
 			}	
 	}
+	
+
 	
 	
 	
@@ -475,7 +536,12 @@ public class HotelDao {
 			assigne = " LIKE ?";
 		}
 		
-		if(action.equals("modifier")) {
+		if(action.equals("compter")) {
+			separation = " AND ";
+			assigne = " = ?";
+		}
+		
+		if(action.equals("modifier") ) {
 			separation = " ,";
 			assigne = " = ? ";
 		}
@@ -539,9 +605,12 @@ public class HotelDao {
 			sql = "INSERT INTO hotels(" + sql + " ) VALUES ("+ aremplir + ")";
 		}
 		
+		if(action.equals("compter")){
+			sql = "SELECT COUNT(*) AS total FROM hotels WHERE " + sql;
+		}
+		
 		System.out.println("requette  hotels "+ sql);
 		return sql;
 	}
-
 
 }

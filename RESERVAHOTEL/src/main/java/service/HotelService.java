@@ -30,27 +30,33 @@ public class HotelService {
 		} 
 	}
 	
+	
+//	SECURISER POUR LE SEULE MANAGER PEUX MOFIER
+//	public void modifierHotel(Hotel hotel) throws SQLException , HotelException {
+//		UtilisateurDao utilisateurdao = new UtilisateurDao();
+//		try {
+//			if(utilisateurdao.trouver(hotel.getManager())==null) {
+//				throw new HotelException("Aucun manager compte de manager inscrit !");
+//			}
+//			hoteldao.modifier(hotel);
+//		} catch (UtilisateurException e) {
+//			throw new HotelException(e.getMessage());
+//		} 
+//	}
+	
+	
 	public void modifierHotel(Hotel hotel) throws SQLException , HotelException {
-		UtilisateurDao utilisateurdao = new UtilisateurDao();
-		try {
-			if(utilisateurdao.trouver(hotel.getManager())==null) {
-				throw new HotelException("Aucun manager compte de manager inscrit !");
-			}
-			hoteldao.modifier(hotel);
-		} catch (UtilisateurException e) {
-			throw new HotelException(e.getMessage());
-		} 
+
+		hoteldao.modifier(hotel);
 	}
 	
 	
 	public void ajouterUnChambre(Chambre chambre) throws ChambreException, SQLException {
 		try {
-			System.out.println("HOTEL DANS SERVICE AVANT RECHERCHER" + chambre.getHotel().getNom() + " DE MANAGER " + chambre.getHotel().getManager().getNom());
 			Hotel hotel = new Hotel();
 			hotel.setId(chambre.getHotel().getId());
 			hotel.setManager(chambre.getHotel().getManager());
 			chambre.setHotel(hoteldao.trouver(hotel));
-			System.out.println("HOTEL DANS SERVICE APRES RECHERCHE " + chambre.getHotel().getNom());
 			chambredao.ajouter(chambre);
 		} catch (UtilisateurException | HotelException | ManagerException e) {
 			// TODO Auto-generated catch block
@@ -142,6 +148,16 @@ public class HotelService {
 		
 	}
 	
+	public ArrayList<Hotel> listeTousHotelsAvecManager() throws HotelException, SQLException, ManagerException   {
+		try {
+			return hoteldao.tousHotelAvecManager();
+		} catch ( UtilisateurException e) {
+			// TODO Auto-generated catch block
+			throw new HotelException(e.getMessage());
+		}
+		
+	}
+	
 	
 	public ArrayList<Hotel> rechecherHotelDisponible(Hotel hotel, Reservation reservation) throws HotelException, SQLException   {
 		try {
@@ -195,13 +211,28 @@ public class HotelService {
 		} catch ( HotelException | ManagerException | ChambreException | UtilisateurException e) {
 			throw new HotelException(e.getMessage());
 		}
-		
+	}
+	
+	public int nombreTotalHotel () throws SQLException {
+		return hoteldao.nombreTotalHotel();
+	}
+	
+	public int nombreHotelEnAttente() throws SQLException, HotelException {
+		Hotel hotel = new Hotel();
+		hotel.setStatut("en_attente");
+		return hoteldao.compterHotel(hotel);
+	}
+	
+	public int nombreHotelActive() throws SQLException, HotelException {
+		Hotel hotel = new Hotel();
+		hotel.setStatut("valide");
+		return hoteldao.compterHotel(hotel);
 	}
 	
 	
 	public Hotel rechercheChambreDisponibleDanshotel(Hotel hotel, Reservation reservation) throws SQLException, HotelException {
 		try {
-			hotel.setStatut("validee");
+			hotel.setStatut("valide");
 			return hoteldao.trouverHotelDisponibleEnDetail(hotel, reservation);
 		} catch (  UtilisateurException  | ManagerException | ChambreException e) {
 			// TODO Auto-generated catch block

@@ -1,6 +1,5 @@
 package service;
 
-import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
@@ -19,6 +18,10 @@ public class UtilisateurService {
 
 	public ArrayList<Utilisateur> liste() throws SQLException, UtilisateurException {
 		return utilisateurdao.tousUtilisateurs();
+	}
+	
+	public ArrayList<Utilisateur> rechercher(Utilisateur utilisateur) throws SQLException, UtilisateurException {
+		return utilisateurdao.rechercher(utilisateur);
 	}
 	
 	public void inscrire(Utilisateur utilisateur, String confirme) throws UtilisateurException, SQLException {
@@ -69,5 +72,11 @@ public class UtilisateurService {
 	public Utilisateur trouver(Utilisateur utilisateur) throws UtilisateurException, SQLException {
 		return utilisateurdao.trouver(utilisateur);
 	}
+	
+	public int nombreTotalUtilisateurs() throws SQLException {
+		return utilisateurdao.nombreUtilisateurTotal();
+	}
+	
+	
 		
 }

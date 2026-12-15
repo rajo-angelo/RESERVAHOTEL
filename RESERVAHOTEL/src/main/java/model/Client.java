@@ -13,13 +13,13 @@ public class Client extends Utilisateur{
 		
 	}
 	
-	public Client(int id, String role, String nom, String email, String mot_de_passe,  ArrayList<Reservation> reservations) throws ClientException, UtilisateurException {
-		super(id,role,nom,email,mot_de_passe);
+	public Client(int id, String role, String nom, String email, String mot_de_passe, String date_inscription,  ArrayList<Reservation> reservations) throws ClientException, UtilisateurException {
+		super(id,role,nom,email,mot_de_passe,  date_inscription);
 		this.setCommandes(reservations);
 	}
 	
-	public Client(int id, String role, String nom, String email, String mot_de_passe) throws ClientException, UtilisateurException {
-		super(id,role,nom,email,mot_de_passe);
+	public Client(int id, String role, String nom, String email, String mot_de_passe,  String date_inscription) throws ClientException, UtilisateurException {
+		super(id,role,nom,email,mot_de_passe, date_inscription);
 	}
 	
 	

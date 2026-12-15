@@ -61,6 +61,7 @@ public class ReservationServlet extends HttpServlet {
 			reservation.setChambre(chambre);
 			client.setId(utilisateur.getId());
 			reservation.setClient(client);
+//			reservation.setPersonnes(Integer.parseInt(request.getParameter("personnes")));
 			reservation.setDateDepart(request.getParameter("depart"));
 			reservation.setDateExpiration(request.getParameter("arrive"));
 			reservation =	reservationservice.AvantReservation(reservation);
@@ -98,10 +99,12 @@ public class ReservationServlet extends HttpServlet {
 			client.setId(utilisateur.getId());
 			reservation.setClient(client);
 			chambre.setId(idChambre);	
+//			reservation.setPersonnes(Integer.parseInt(request.getParameter("personnes")));
 			reservation.setDateDepart(request.getParameter("depart"));
 			reservation.setDateExpiration(request.getParameter("arrive"));
-			
 			reservationservice.creer(reservation);
+			reservation =	reservationservice.AvantReservation(reservation);
+			System.out.println(reservation.getChambre().getHotel().getNom());
 			request.setAttribute("succes", "reservation reussi, veuiller attendre le menager pour confirmer !");
 			request.setAttribute("reservation", reservation);
 			request.getRequestDispatcher("/WEB-INF/views/client/formulairereservation.jsp").forward(request, response);

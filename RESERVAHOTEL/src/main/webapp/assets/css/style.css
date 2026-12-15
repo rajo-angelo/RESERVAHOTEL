@@ -69,6 +69,7 @@ th{background:var(--mist);font-size:.88rem}tr:last-child td{border-bottom:0}td f
 /* badges (le texte vient de la classe) */
 .badge{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.82rem;font-weight:600;background:var(--mist);color:var(--ink)}
 .badge-en_attente::after{content:"En attente"}.badge-en_attente{background:#FBF1DA;color:var(--warn)}
+.badge-en_cours::after{content:"En cours"}.badge-en_cours{background:#62a0ea;color:var(--ok)}
 .badge-confirmee::after{content:"Confirmée"}.badge-confirmee,.badge-valide{background:#E1F1E7;color:var(--ok)}
 .badge-refusee::after{content:"Refusée"}.badge-refusee,.badge-annulee,.badge-suspendu{background:#FBEDEA;color:var(--danger)}
 .badge-annulee::after{content:"Annulée"}.badge-terminee::after{content:"Terminée"}.badge-expiree::after{content:"Expirée"}

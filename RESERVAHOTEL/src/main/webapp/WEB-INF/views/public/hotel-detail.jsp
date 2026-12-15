@@ -34,7 +34,7 @@
      <div class="field" style="margin:0"><label for="depart">Départ</label><input id="depart" type="datetime-local" name="depart" value="<c:out value='${reservation.getDateDepart()}'/>"></div>
     <div class="field" style="margin:0"><label for="arrive">Arrivée</label><input id="arrive" type="datetime-local" name="arrive" value="<c:out value='${reservation.getDateExpiration()}'/>"></div>
 
-    <div class="field" style="margin:0"><label for="personnes">Personnes</label><input id="personnes" type="number" name="personnes" min="1" max="20" value="${empty param.personnes ? 1 : param.personnes}"></div>
+    <div class="field" style="margin:0"><label for="personnes">Personnes</label><input id="personnes" type="number" name="personnes" min="1" max="20" value="${empty reservation.getPersonnes() ? 1 : reservation.getPersonnes()}"></div>
     <span></span>
     <button class="btn btn-primary" type="submit">Voir la disponibilité</button>
   </form>

@@ -44,29 +44,33 @@ public class ListeHotelServlet extends HttpServlet {
 		Hotel hotel = new Hotel();
 		ArrayList<Hotel> hotels = new ArrayList<>();
 		String ville = request.getParameter("ville");
+		
 		try {
-		
-			try {
-				reservation.setDateDepart(request.getParameter("depart"));
-				reservation.setDateExpiration(request.getParameter("arrive"));
-				hotel.setVille(ville);
-				hotels = hotelservice.rechecherHotelDisponible(hotel, reservation);
-				System.out.println("Dans le recherche filter page hotels :"+ request.getParameter("arrive"));
-				
-			} catch (ReservationException e) {
-				if(ville !=null && !ville.isBlank())	{
-					hotel.setVille(request.getParameter("ville"));
-					hotels = hotelservice.rechecherHotelDisponible(hotel);
-				} else hotels = hotelservice.rechecherHotelDisponible();
-				
-			}
-		
-		}	catch( HotelException e) {
-			throw new ServletException(e);
+			hotels = hotelservice.rechecherHotelDisponible();
+		} catch (HotelException | SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
-		catch( SQLException e) {
-			throw new ServletException(e);
+		
+		try {
+			hotel.setVille(ville);
+			hotels = hotelservice.rechecherHotelDisponible(hotel);
+		} catch (HotelException | SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
+
+		
+		try {
+//			reservation.setPersonnes(Integer.parseInt(request.getParameter("personnes")));
+			reservation.setDateDepart(request.getParameter("depart"));
+			reservation.setDateExpiration(request.getParameter("arrive"));
+			hotels = hotelservice.rechecherHotelDisponible(hotel, reservation);	
+		} catch (ReservationException | HotelException | SQLException e) {
+			e.printStackTrace();				
+		}
+		
+
 		
 		request.setAttribute("hotels", hotels);
 		request.setAttribute("reservation", reservation);

@@ -46,6 +46,7 @@ public class HotelDetailServlet extends HttpServlet {
 		try {
 			hotel.setId(idHotel);	
 				try {
+//					reservation.setPersonnes(Integer.parseInt(request.getParameter("personnes")));
 					reservation.setDateDepart(request.getParameter("depart"));
 					reservation.setDateExpiration(request.getParameter("arrive"));
 					System.out.println("Dans le recherche dispo sur un hotels specifie :"+ request.getParameter("arrive"));

@@ -10,13 +10,13 @@ public class Manager extends Utilisateur{
 		
 	}
 	
-	public Manager(int id, String role, String nom, String email, String mot_de_passe,Hotel hotel) throws UtilisateurException, ManagerException {
-		super(id,role,nom,email,mot_de_passe);
+	public Manager(int id, String role, String nom, String email, String mot_de_passe, String date_inscription,Hotel hotel) throws UtilisateurException, ManagerException {
+		super(id,role,nom,email,mot_de_passe,date_inscription);
 		this.setHotel(hotel);
 	}
 	
-	public Manager(int id, String role, String nom, String email, String mot_de_passe) throws UtilisateurException, ManagerException {
-		super(id,role,nom,email,mot_de_passe);
+	public Manager(int id, String role, String nom, String email, String mot_de_passe,  String date_inscription) throws UtilisateurException, ManagerException {
+		super(id,role,nom,email,mot_de_passe,  date_inscription);
 	}
 	
 	public void setHotel(Hotel hotel) throws ManagerException {

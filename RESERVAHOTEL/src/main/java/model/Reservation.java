@@ -17,6 +17,7 @@ public class Reservation {
     private LocalDateTime date_expiration;  
     private String statut;
     private double prix_total;
+    private int personnes;
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -28,6 +29,7 @@ public class Reservation {
     	if(pardefaut) {
             this.date_reservation = LocalDateTime.now();
             this.statut = "en_attente";
+            this.personnes = 1;
     	}
     }
     
@@ -43,13 +45,14 @@ public class Reservation {
     	this.setStatut(statut);
     }
 
-    public Reservation(int id,String date_reservation, String date_depart, String date_expiration, String statut, double prix_total) throws ReservationException {
+    public Reservation(int id,String date_reservation, String date_depart, String date_expiration, String statut, double prix_total, int personnes) throws ReservationException {
         this.setId(id); 
         this.setDateReservation(date_reservation);
         this.setDateDepart(date_depart);
         this.setDateExpiration(date_expiration);
         this.setStatut(statut);
         this.setPrixTotal(prix_total);
+        this.setPersonnes(personnes);
     }
 
 
@@ -183,6 +186,17 @@ public class Reservation {
             throw new ReservationException("Le prix total ne peut pas être négatif !");
         }
         this.prix_total = prix_total;
+    }
+    
+    public void setPersonnes(int personnes) throws ReservationException {
+        if (personnes < 1 || personnes > 1000) {
+            throw new ReservationException("L'effectif  de personnes doit être entre 1 et 1000 personnes !");
+        }
+        this.personnes = personnes;
+    }
+    
+    public int getPersonnes() {
+        return personnes;
     }
 
 

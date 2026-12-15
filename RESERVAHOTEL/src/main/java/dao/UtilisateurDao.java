@@ -12,6 +12,7 @@ import exception.ManagerException;
 import exception.UtilisateurException;
 import model.Client;
 import model.Manager;
+import model.Reservation;
 import model.Utilisateur;
 
 public class UtilisateurDao {
@@ -28,7 +29,24 @@ public class UtilisateurDao {
 			preparationRequette(ps,utilisateur,"selection");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-				liste.add(new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe")));
+				liste.add(remplireUtilisateur(res));
+			}
+		}
+		
+		return liste;
+	}
+	
+	public ArrayList<Utilisateur> rechercher(Utilisateur utilisateur) throws SQLException, UtilisateurException{
+		ArrayList<Utilisateur> liste = new ArrayList<>();
+		String sql = creationRequette(utilisateur,"rechercher");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,utilisateur,"rechercher");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				liste.add(remplireUtilisateur(res));
 			}
 		}
 		
@@ -45,11 +63,13 @@ public class UtilisateurDao {
 			preparationRequette(ps,utilisateur,"rechercher");
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+				return remplireUtilisateur(res);
 			}
 		}
 		return null;
 	}
+	
+
 	
 	
 	public Utilisateur trouverParId(int id) throws UtilisateurException, SQLException {
@@ -61,7 +81,8 @@ public class UtilisateurDao {
 			ps.setInt(1, id);
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+
+				return remplireUtilisateur(res);
 			}
 		}
 		return null;
@@ -77,7 +98,7 @@ public class UtilisateurDao {
 			preparationRequette(ps,utilisateur,"rechercher");
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				return new Manager(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+				return new Manager(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"), res.getString("date_inscription"));
 			}
 		}
 		return null;
@@ -94,7 +115,7 @@ public class UtilisateurDao {
 			preparationRequette(ps,utilisateur,"rechercher");
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				return new Client(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+				return new Client(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"), res.getString("date_inscription"));
 			}
 		}
 		return null;
@@ -108,7 +129,7 @@ public class UtilisateurDao {
 			ps.setString(1, email);
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+			return remplireUtilisateur(res);
 			}
 		}
 
@@ -159,6 +180,46 @@ public class UtilisateurDao {
 	}
 	
 	
+	public int nombreUtilisateurTotal() throws SQLException {
+		String sql = "SELECT COUNT(*) AS total FROM utilisateurs";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				return res.getInt("total");
+			}
+		}
+		return 0;
+	}
+	
+	
+	public int compterUtilisateur(Utilisateur utilisateur) throws SQLException {
+		String sql = creationRequette(utilisateur,"compter");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+			
+			preparationRequette(ps, utilisateur,"compter");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {				
+				return res.getInt("total");
+			}
+		}
+		
+		return 0;
+	}
+	
+	
+	
+	private Utilisateur remplireUtilisateur(ResultSet res) throws UtilisateurException, SQLException {
+		return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"), res.getString("date_inscription"));
+
+	}
+	
+	
 	
 	
 	public void preparationRequette(PreparedStatement ps, Utilisateur utilisateur, String action) throws SQLException {
@@ -196,6 +257,7 @@ public class UtilisateurDao {
 	}
 	
 	
+	
 	public String creationRequette(Utilisateur utilisateur, String action) {
 		String sql = "";
 		String separation =" ";
@@ -213,6 +275,11 @@ public class UtilisateurDao {
 		if(action.equals("rechercher")) {
 			separation = " AND ";
 			assigne = " LIKE ?";
+		}
+		
+		if(action.equals("compter")) {
+			separation = " AND ";
+			assigne = " = ?";
 		}
 		
 		if(action.equals("modifier")) {
@@ -259,6 +326,10 @@ public class UtilisateurDao {
 		
 		if(action.equals("rechercher")) {
 			sql = "SELECT  * FROM utilisateurs WHERE " + sql ;
+		}
+		
+		if(action.equals("compter")) {
+			sql = "SELECT  COUNT(*) AS total FROM utilisateurs WHERE " + sql ;
 		}
 		
 		if(action.equals("ajouter")) {

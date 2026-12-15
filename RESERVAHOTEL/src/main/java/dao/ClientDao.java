@@ -33,7 +33,8 @@ public class ClientDao {
 			preparationRequette(ps,client,"selection");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-					liste.add(new Client(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe")));	
+				client = remplireUtilisateur(res);
+				liste.add(client);
 			}
 		} 
 		
@@ -52,7 +53,8 @@ public class ClientDao {
 			preparationRequette(ps,client,"rechercher");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-					liste.add(new Client(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe")));	
+				client = remplireUtilisateur(res);
+				liste.add(client);
 			}
 		} 
 		
@@ -71,7 +73,7 @@ public class ClientDao {
 			preparationRequette(ps,client,"rechercher");
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				client = new Client(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
+				client = remplireUtilisateur(res);
 				reservation.setClient(client);
 				ArrayList<Reservation> reservations = reservationdao.rechercher(reservation);
 				if(reservations != null && !reservations.isEmpty()) {
@@ -94,12 +96,16 @@ public class ClientDao {
 			preparationRequette(ps,client,"rechercher");
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-				client = new Client(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"));
-
+				client = remplireUtilisateur(res);
 				return client;
 			}
 		}
 		return null;
+	}
+	
+	private Client remplireUtilisateur(ResultSet res) throws ClientException, UtilisateurException, SQLException  {
+		return new Client(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"), res.getString("date_inscription"));
+
 	}
 	
 	

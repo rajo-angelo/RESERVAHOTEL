@@ -6,7 +6,7 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <%@ include file="/WEB-INF/views/common/manager-sidebar.jspf" %>
 <h1><c:out value="${hotel.getNom()}"/> <span class="badge badge-${hotel.getStatut()}"></span></h1>
-<c:if test="${hotel.getStatut() == 'en_attente'}">
+<c:if test="${hotel.getStatut() == 'non_validee'}">
   <div class="alert alert-info">Votre hôtel est en cours de vérification. Vous pouvez déjà ajouter vos chambres et vos photos. Les clients le verront après validation.</div>
 </c:if>
 <div class="stats">

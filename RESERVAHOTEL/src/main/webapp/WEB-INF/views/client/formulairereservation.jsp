@@ -22,7 +22,7 @@
 
       </div>
       <div class="field"><label for="nb">Nombre de personnes</label>
-        <input id="nb" type="number" name="nbPersonnes" min="1" max="${reservation.getChambre().getCapacite()}" value="${empty param.personnes ? 1 : param.personnes}" required></div>
+        <input id="nb" type="number" name="nbPersonnes" min="1" max="${reservation.getChambre().getCapacite()}" value="${empty reservation.getPersonnes() ? 1 : reservation.getPersonnes()}" required></div>
       <p><strong>Total estimé : <span id="total"> <c:out value="${ reservation.getPrixTotal()}"></c:out> </span></strong></p>
       <p class="muted small">Votre demande sera en attente jusqu'à la confirmation de l'hôtel.</p>
       <div class="btn-row">

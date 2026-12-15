@@ -81,6 +81,7 @@ public class ChambreDao {
 	
 	
 	public Chambre trouver(Chambre chambre) throws SQLException, UtilisateurException, ChambreException{
+		
 		String sql = creationRequette(chambre,"rechercher");
 		
 		try(Connection conn = ConnexionBd.getConnection();
@@ -99,8 +100,12 @@ public class ChambreDao {
 	
 	
 	public ArrayList<Chambre> rechercherChambreDisponible(Reservation reservation) throws SQLException, UtilisateurException, ChambreException{
+		
+		ReservationDao reservationdao = new ReservationDao();
+		reservationdao.misAjoursAutomatiqueReservation(48);
+		
 		ArrayList<Chambre> liste = new ArrayList<>();
-		String sql = "SELECT * FROM chambres WHERE disponibilite = 'disponible' AND  id NOT IN (SELECT id_chambre FROM reservations WHERE date_depart BETWEEN ? OR ? AND date_arrive BETWEEN ? AND ?)";
+		String sql = "SELECT * FROM chambres WHERE disponibilite = 'disponible' AND  id NOT IN (SELECT id_chambre FROM reservations WHERE statut IN ('confirmee', 'en_attente','en_cours') AND (date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ? ))";
 		
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
@@ -120,7 +125,11 @@ public class ChambreDao {
 	}
 	
 	public Chambre trouverChambreDisponible(Reservation reservation) throws SQLException, UtilisateurException, ChambreException{
-		String sql = "SELECT * FROM chambres WHERE disponibilite = 'disponible' AND id = ? AND id NOT IN (SELECT id_chambre FROM reservations WHERE date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ?)";
+		
+		ReservationDao reservationdao = new ReservationDao();
+		reservationdao.misAjoursAutomatiqueReservation(48);
+		
+		String sql = "SELECT * FROM chambres WHERE disponibilite = 'disponible' AND id = ? AND id NOT IN (SELECT id_chambre FROM reservations WHERE statut IN ('confirmee', 'en_attente','en_cours') AND (date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ? ))";
 		
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
@@ -142,7 +151,10 @@ public class ChambreDao {
 	
 	
 	public Chambre trouverChambreDisponibleDetail(Reservation reservation) throws SQLException, UtilisateurException, ChambreException, HotelException, ManagerException{
-		String sql = "SELECT * FROM chambres WHERE disponibilite = 'disponible' AND id = ? AND id NOT IN (SELECT id_chambre FROM reservations WHERE date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ?)";
+		
+		ReservationDao reservationdao = new ReservationDao();
+		reservationdao.misAjoursAutomatiqueReservation(48);
+		String sql = "SELECT * FROM chambres WHERE disponibilite = 'disponible' AND id = ? AND id NOT IN (SELECT id_chambre FROM reservations WHERE statut IN ('confirmee', 'en_attente','en_cours') AND (date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ? ))";
 		HotelDao hoteldao = new HotelDao();
 		Hotel hotel = new Hotel();
 		try(Connection conn = ConnexionBd.getConnection();
@@ -168,22 +180,26 @@ public class ChambreDao {
 	
 	
 	public ArrayList<Chambre> rechercherChambreDisponible(Chambre chambre, Reservation reservation) throws SQLException, UtilisateurException, ChambreException{
+		ReservationDao reservationdao = new ReservationDao();
+		reservationdao.misAjoursAutomatiqueReservation(48);
 		ArrayList<Chambre> liste = new ArrayList<>();
-		String sql = "SELECT * FROM chambres WHERE statut = 'disponible' AND id_hotel = ? AND  id NOT IN (SELECT id_chambre FROM reservations WHERE date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ?)";
+		String sql = "SELECT * FROM chambres WHERE disponibilite = 'disponible' AND id_hotel = ?  AND  id NOT IN (SELECT id_chambre FROM reservations WHERE statut IN ('confirmee', 'en_attente','en_cours') AND (date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ? ) )";
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
+
 			ps.setInt(1, chambre.getHotel().getId());
 			ps.setString(2, reservation.getDateDepart());
 			ps.setString(3, reservation.getDateExpiration());
 			ps.setString(4, reservation.getDateDepart());
 			ps.setString(5, reservation.getDateExpiration());
+			
+			
 			ResultSet res = ps.executeQuery();
 			
 			while(res.next()) {
 				chambre = remplirChambre(res);
 				liste.add(chambre);
-				System.out.println(" CHAMBRE DISPO");
 			}
 		}
 		
@@ -215,7 +231,6 @@ public class ChambreDao {
 	}
 	
 	public Chambre trouverDetail(Chambre chambre) throws SQLException, UtilisateurException, ChambreException, HotelException, ManagerException{
-		ArrayList<Chambre> liste = new ArrayList<>();
 		HotelDao hoteldao = new HotelDao();
 		String sql = creationRequette(chambre,"rechercher");
 		Hotel hotel = new Hotel();
@@ -409,6 +424,5 @@ public class ChambreDao {
 		System.out.println("requette  Chambre "+ sql);
 		return sql;
 	}
-
 
 }

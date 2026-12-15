@@ -196,4 +196,8 @@ public class ReservationService {
 		}
 	}
 	
+	public int nombreTotalReservations() throws SQLException {
+		return reservationdao.nombreTotalReservations();
+	}
+	
 }

@@ -12,6 +12,7 @@
     <option value="">Tous</option>
     <option value="en_attente" ${reservation.getStatut() == 'en_attente' ? 'selected' : ''}>En attente</option>
     <option value="confirmee" ${reservation.getStatut() == 'confirmee' ? 'selected' : ''}>Confirmée</option>
+    <option value="en_cours" ${reservation.getStatut() == 'en_cours' ? 'selected' : ''}>En cours</option>
     <option value="refusee" ${reservation.getStatut() == 'refusee' ? 'selected' : ''}>Refusée</option>
     <option value="annulee" ${reservation.getStatut() == 'annulee' ? 'selected' : ''}>Annulée</option>
     <option value="terminee" ${reservation.getStatut() == 'terminee' ? 'selected' : ''}>Terminée</option>
