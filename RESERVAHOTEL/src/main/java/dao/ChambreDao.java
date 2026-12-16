@@ -98,6 +98,28 @@ public class ChambreDao {
 		return null;
 	}
 	
+	public Chambre trouverParIdDetail(int idChambre) throws SQLException, UtilisateurException, ChambreException, HotelException, ManagerException{
+		HotelDao hoteldao = new HotelDao();
+		Chambre chambre = new Chambre();
+		String sql = creationRequette(chambre,"rechercher");
+		Hotel hotel = new Hotel();
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,chambre,"rechercher");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				chambre = remplirChambre(res);
+				hotel.setId(res.getInt("id_hotel"));
+				hotel = hoteldao.trouverAvecManager(hotel);
+				chambre.setHotel(hotel);
+				return chambre;
+			}
+		}
+		
+		return null;
+	}
+	
 	
 	public ArrayList<Chambre> rechercherChambreDisponible(Reservation reservation) throws SQLException, UtilisateurException, ChambreException{
 		
@@ -220,6 +242,28 @@ public class ChambreDao {
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
 				chambre = remplirChambre(res);
+				hotel.setId(res.getInt("id_hotel"));
+				hotel = hoteldao.trouverAvecManager(hotel);
+				chambre.setHotel(hotel);
+				liste.add(chambre);
+			}
+		}
+		
+		return liste;
+	}
+	
+	public ArrayList<Chambre> listeChambresEnDetailParIdHotel(int idHotel) throws SQLException, UtilisateurException, ChambreException, HotelException, ManagerException{
+		ArrayList<Chambre> liste = new ArrayList<>();
+		HotelDao hoteldao = new HotelDao();
+		String sql = "SELECT * FROM chambres WHERE id_hotel = ?";
+		Hotel hotel = new Hotel();
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setInt(1, idHotel);
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				Chambre chambre = remplirChambre(res);
 				hotel.setId(res.getInt("id_hotel"));
 				hotel = hoteldao.trouverAvecManager(hotel);
 				chambre.setHotel(hotel);
@@ -424,5 +468,7 @@ public class ChambreDao {
 		System.out.println("requette  Chambre "+ sql);
 		return sql;
 	}
+
+
 
 }
