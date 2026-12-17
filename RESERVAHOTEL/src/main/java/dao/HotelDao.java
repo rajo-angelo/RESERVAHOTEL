@@ -11,9 +11,11 @@ import config.ConnexionBd;
 import exception.ChambreException;
 import exception.HotelException;
 import exception.ManagerException;
+import exception.PhotoException;
 import exception.UtilisateurException;
 import model.Chambre;
 import model.Hotel;
+import model.Photo;
 import model.Reservation;
 import model.Utilisateur;
 
@@ -155,11 +157,44 @@ public class HotelDao {
 		return liste;
 	}
 	
-	
-	public ArrayList<Hotel> rechercherHotelDisponibleEnDetail(Hotel hotel,Reservation reservation) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
+	public ArrayList<Hotel> rechercher_en_detail_hotel_a_chambres_disponible(Hotel hotel) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
 		ArrayList<Hotel> liste = new ArrayList<>();
 		UtilisateurDao utilisateurdao = new UtilisateurDao();
 		ChambreDao chambredao = new ChambreDao();
+		Chambre chambre = new Chambre();
+		PhotoDao photodao = new PhotoDao();
+		Photo photoPrincipale = new Photo();
+		
+		String sql = creationRequette(hotel,"rechercher");
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"rechercher");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				int idManager = res.getInt("id_manager");
+				Utilisateur utilisateur = new Utilisateur();
+				utilisateur.setId(idManager);
+				hotel = remplireHotel(res);				
+				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				chambre.setHotel(hotel);
+				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
+				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
+				liste.add(hotel);
+			}
+		}
+		
+		return liste;
+	}
+	
+	
+	public ArrayList<Hotel> rechercherHotelDisponibleEnDetail(Hotel hotel,Reservation reservation) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException, PhotoException{
+		ArrayList<Hotel> liste = new ArrayList<>();
+		UtilisateurDao utilisateurdao = new UtilisateurDao();
+		ChambreDao chambredao = new ChambreDao();
+		PhotoDao photodao = new PhotoDao();
+		Photo photoPrincipale = new Photo();
+		
 		Chambre chambre = new Chambre();
 		
 		String sql = creationRequette(hotel,"rechercher");
@@ -175,9 +210,14 @@ public class HotelDao {
 				utilisateur.setId(idManager);
 				hotel = remplireHotel(res);
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				
+				photoPrincipale = photodao.trouverPhotoPrincipaleHotel(hotel.getId());
+				if(photoPrincipale != null) hotel.setPhotoPrincipale(photoPrincipale);
+				
 				chambre.setHotel(hotel);
 				chambre.setStatut("disponible");
 				ArrayList<Chambre> chambres = chambredao.rechercherChambreDisponible(chambre,reservation);
+				
 				if(chambres != null && !chambres.isEmpty()) {
 					hotel.setChambre(chambres);
 					liste.add(hotel);
@@ -191,10 +231,12 @@ public class HotelDao {
 	}
 	
 	
-	public ArrayList<Hotel> rechercherHotelDisponibleEnDetail(Reservation reservation) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
+	public ArrayList<Hotel> rechercherHotelDisponibleEnDetail(Reservation reservation) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException, PhotoException{
 		ArrayList<Hotel> liste = new ArrayList<>();
 		UtilisateurDao utilisateurdao = new UtilisateurDao();
 		ChambreDao chambredao = new ChambreDao();
+		PhotoDao photodao = new PhotoDao();
+		Photo photoPrincipale = new Photo();
 		Chambre chambre = new Chambre();
 		Hotel hotel = new Hotel();
 		hotel.setStatut("valide");
@@ -211,6 +253,10 @@ public class HotelDao {
 				utilisateur.setId(idManager);
 				hotel = remplireHotel(res);
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				
+				photoPrincipale = photodao.trouverPhotoPrincipaleHotel(hotel.getId());
+				if(photoPrincipale != null) hotel.setPhotoPrincipale(photoPrincipale);
+				
 				chambre.setHotel(hotel);
 				chambre.setStatut("disponible");
 				ArrayList<Chambre> chambres = chambredao.rechercherChambreDisponible(chambre,reservation);
@@ -225,9 +271,14 @@ public class HotelDao {
 		return liste;
 	}
 	
-	public Hotel trouverHotelDisponibleEnDetail(Hotel hotel,Reservation reservation) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
+	public Hotel trouverHotelDisponibleEnDetail(Hotel hotel,Reservation reservation) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException, PhotoException{
 		UtilisateurDao utilisateurdao = new UtilisateurDao();
 		ChambreDao chambredao = new ChambreDao();
+		
+		PhotoDao photodao = new PhotoDao();
+		Photo photoPrincipale = new Photo();
+		ArrayList<Photo> photos = new ArrayList<>();
+		
 		Chambre chambre = new Chambre();
 		
 		String sql = creationRequette(hotel,"rechercher");
@@ -243,6 +294,17 @@ public class HotelDao {
 				utilisateur.setId(idManager);
 				hotel = remplireHotel(res);				
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				
+				photoPrincipale = photodao.trouverPhotoPrincipaleHotel(hotel.getId());
+				if(photoPrincipale != null) {
+					hotel.setPhotoPrincipale(photoPrincipale);
+				}
+				
+				photos = photodao.photosDeHotel(hotel.getId());
+				if(photos != null && !photos.isEmpty()) {
+					hotel.setPhotos(photos);
+				}
+				
 				chambre.setHotel(hotel);
 				chambre.setStatut("disponible");
 				System.out.println(" HOTEL ");
@@ -259,9 +321,12 @@ public class HotelDao {
 		return null;
 	}
 	
-	public ArrayList<Hotel> rechercherAvecManager(Hotel hotel) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
+	public ArrayList<Hotel> rechercherAvecManager(Hotel hotel) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException, PhotoException{
 		ArrayList<Hotel> liste = new ArrayList<>();
 		UtilisateurDao utilisateurdao = new UtilisateurDao();
+		
+		PhotoDao photodao = new PhotoDao();
+		Photo photoPrincipale = new Photo();
 		
 		String sql = creationRequette(hotel,"rechercher");
 		try(Connection conn = ConnexionBd.getConnection();
@@ -270,11 +335,16 @@ public class HotelDao {
 			preparationRequette(ps,hotel,"rechercher");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
+				
 				int idManager = res.getInt("id_manager");
 				Utilisateur utilisateur = new Utilisateur();
 				utilisateur.setId(idManager);
+				
 				hotel = remplireHotel(res);
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				
+				photoPrincipale = photodao.trouverPhotoPrincipaleHotel(hotel.getId());
+				if(photoPrincipale != null) hotel.setPhotoPrincipale(photoPrincipale);
 
 				liste.add(hotel);
 			}
@@ -283,10 +353,13 @@ public class HotelDao {
 		return liste;
 	}
 	
-	public ArrayList<Hotel> rechercherAvecChambre(Hotel hotel) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException{
+	public ArrayList<Hotel> rechercherAvecChambre(Hotel hotel) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException, PhotoException{
 		ArrayList<Hotel> liste = new ArrayList<>();
 		ChambreDao chambredao = new ChambreDao();
 		Chambre chambre = new Chambre();
+		
+		PhotoDao photodao = new PhotoDao();
+		Photo photoPrincipale = new Photo();
 		
 		String sql = creationRequette(hotel,"selection");
 		try(Connection conn = ConnexionBd.getConnection();
@@ -297,6 +370,10 @@ public class HotelDao {
 			while(res.next()) {
 				hotel = remplireHotel(res);
 				chambre.setHotel(hotel);
+				
+				photoPrincipale = photodao.trouverPhotoPrincipaleHotel(hotel.getId());
+				if(photoPrincipale != null) hotel.setPhotoPrincipale(photoPrincipale);
+				
 				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
 				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
 				liste.add(hotel);
@@ -309,10 +386,15 @@ public class HotelDao {
 	
 	
 	
-	public Hotel trouverEnDetail(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException {
+	public Hotel trouverEnDetail(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException, PhotoException {
 		String sql = creationRequette(hotel,"rechercher");
 		UtilisateurDao utilisateurdao = new UtilisateurDao();
 		ChambreDao chambredao = new ChambreDao();
+		
+		PhotoDao photodao = new PhotoDao();
+		Photo photoPrincipale = new Photo();
+		ArrayList<Photo> photos = new ArrayList<>();
+		
 		Chambre chambre = new Chambre();
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
@@ -325,8 +407,17 @@ public class HotelDao {
 				utilisateur.setId(idManager);
 				hotel = remplireHotel(res);
 				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				
+				photoPrincipale = photodao.trouverPhotoPrincipaleHotel(hotel.getId());
+				if(photoPrincipale != null) hotel.setPhotoPrincipale(photoPrincipale);
+				
+				photos = photodao.photosDeHotel(hotel.getId());
+				if(photos != null && !photos.isEmpty()) {
+					hotel.setPhotos(photos);
+				}
+				
 				chambre.setHotel(hotel);
-				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
+				ArrayList<Chambre> chambres = chambredao.rechercherAvecPhoto(chambre);
 				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
 				return hotel;
 			}
@@ -393,9 +484,14 @@ public class HotelDao {
 	}
 	
 	
-	public Hotel trouverAvecChambreDisponible(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException {
+	public Hotel trouverAvecChambreDisponible(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException, ChambreException, PhotoException {
 		String sql = creationRequette(hotel,"rechercher");
 		ChambreDao chambredao = new ChambreDao();
+		
+		PhotoDao photodao = new PhotoDao();
+		Photo photoPrincipale = new Photo();
+		ArrayList<Photo> photos = new ArrayList<>();
+		
 		Chambre chambre = new Chambre();
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
@@ -406,7 +502,14 @@ public class HotelDao {
 				hotel = remplireHotel(res);
 				chambre.setHotel(hotel);
 				chambre.setStatut("disponible");
-				ArrayList<Chambre> chambres = chambredao.rechercher(chambre);
+				
+				photoPrincipale = photodao.trouverPhotoPrincipaleHotel(hotel.getId());
+				if(photoPrincipale != null) hotel.setPhotoPrincipale(photoPrincipale);
+				
+				photos = photodao.photosDeHotel(hotel.getId());
+				if(photos != null && !photos.isEmpty()) hotel.setPhotos(photos);
+				
+				ArrayList<Chambre> chambres = chambredao.rechercherAvecPhotoPrincipale(chambre);
 				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
 				return hotel;
 			}

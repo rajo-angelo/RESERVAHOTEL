@@ -18,7 +18,9 @@ import model.Hotel;
 import model.Manager;
 import model.Photo;
 import model.Utilisateur;
+import service.ChambreService;
 import service.HotelService;
+import service.PhotoService;
 import util.Config;
 
 import java.io.IOException;
@@ -37,17 +39,18 @@ import java.util.regex.*;
     maxRequestSize = 12 * 1024 * 1024     // 12 Mo maximum pour tout l'envoi
 )
 
-public class ManagerPhotoServlet extends HttpServlet {
+public class PhotoManagerServlet extends HttpServlet {
 
     private static final Set<String> TYPES_AUTORISES =
             Set.of("image/jpeg", "image/png", "image/webp");
-    private static final Pattern ACTION = Pattern.compile("^/(\\d{1,9})/(delete|main)$");
 
 
     private final ChambreDao chambreDao = new ChambreDao();
     private final PhotoDao photoDAO = new PhotoDao();
     private final HotelService hotelservice = new HotelService();
-
+    private final PhotoService photoservice = new PhotoService();
+    private final ChambreService chambreservice = new ChambreService();
+    
     // ---------- GET : afficher la page ----------
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -81,28 +84,59 @@ public class ManagerPhotoServlet extends HttpServlet {
                 envoyer(req, resp, hotel);
                 return;
             }
-
-            Matcher m = (path == null) ? null : ACTION.matcher(path);
-            if (m != null && m.matches()) {
-                int photoId = Integer.parseInt(m.group(1));
-
-                // Sécurité : la photo doit appartenir à l'hôtel de ce manager
-                Photo photo = photoDAO.trouverPhotoHotel(photoId, hotel.getId());
+            
+            if("/principale".equals(path)) {
+            	String cible = req.getParameter("cible");
+            	int photoId = Integer.parseInt(req.getParameter("idPhoto"));
+            	Photo photo = new Photo();
+            	
+            	switch (cible) {
+            	case "hotel":
+                     photo = photoservice.trouver_un_photo_hotel(photoId, hotel.getId());
+            		break;
+            		
+            	case "chambre":
+            		int idChambre = Integer.parseInt(req.getParameter("idChambre"));
+                    photo = photoservice.trouver_un_photo_chambre(photoId, idChambre);
+            		break;
+            	}
+            	
                 if (photo == null) {
                     resp.sendError(HttpServletResponse.SC_FORBIDDEN);
                     return;
                 }
-
-                if (m.group(2).equals("delete")) {
-                    supprimer(photo);
-                    redirection(req, resp, "Photo supprimée.");
-                } else {
-                    photoDAO.definirPrincipale(photo);
-                    redirection(req, resp, "Photo principale mise à jour.");
-                }
+            	
+                photoservice.definir_photo_principale(photo);
+                redirection(req, resp, "Photo principale mise à jour.");
                 return;
             }
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            
+            if("/supprimer".equals(path)) {
+            	String cible = req.getParameter("cible");
+            	int photoId = Integer.parseInt(req.getParameter("idPhoto"));
+            	Photo photo = new Photo();
+            	
+            	switch (cible) {
+            	case "hotel":
+                     photo = photoservice.trouver_un_photo_hotel(photoId, hotel.getId());
+            		break;
+            		
+            	case "chambre":
+            		int idChambre = Integer.parseInt(req.getParameter("idChambre"));
+                    photo = photoservice.trouver_un_photo_chambre(photoId, idChambre);
+            		break;
+            	}
+            	
+                if (photo == null) {
+                    resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+                    return;
+                }
+            	
+              supprimer(photo);
+              redirection(req, resp, "Photo supprimée.");
+              return;
+            }
+           
         } catch (SQLException | PhotoException | UtilisateurException | ChambreException | HotelException | ManagerException e) {
             throw new ServletException(e);
         }
@@ -124,6 +158,7 @@ public class ManagerPhotoServlet extends HttpServlet {
     
         // 2. La photo est pour l'hôtel ou pour une chambre ?
         Integer idChambre = null;
+        
         String chambreParam = req.getParameter("idChambre");
         if (chambreParam != null && !chambreParam.isBlank()) {
             try {
@@ -147,7 +182,7 @@ public class ManagerPhotoServlet extends HttpServlet {
         }
         Integer idHotel = (idChambre == null) ? hotel.getId() : null;
 
-        System.out.println("3");
+ 
         // 3. Traiter chaque fichier
         Path dossier = dossier();
         int ajoutees = 0;
@@ -163,11 +198,10 @@ public class ManagerPhotoServlet extends HttpServlet {
                 try (InputStream in = part.getInputStream()) {
                     Files.copy(in, cible);
                 }
+                
                 try {
-//                    boolean premiere = photoDAO.compter(idHotel, idChambre) == 0;
-                	boolean premiere = false;
-                    Photo photo = new Photo(idHotel, idChambre, cible.getFileName().toString(), premiere);
-                    photoDAO.ajouter(photo);
+                    Photo photo = new Photo(idHotel, idChambre, cible.getFileName().toString(), false);
+                    photoservice.ajouter(photo);
                     ajoutees++;
                 } catch (PhotoException | SQLException e) {
                     Files.deleteIfExists(cible);   // pas de fichier orphelin
@@ -178,8 +212,6 @@ public class ManagerPhotoServlet extends HttpServlet {
             }
         }
         
-        System.out.println("4");
-        // 4. Résultat
         if (!erreurs.isEmpty()) {
             afficher(req, resp, hotel, String.join(" ", erreurs));
         } else if (ajoutees == 0) {
@@ -208,26 +240,15 @@ public class ManagerPhotoServlet extends HttpServlet {
         throw new PhotoException("Le fichier n'est pas une vraie image.");
     }
 
-    // Supprime la ligne en base ET le fichier sur le disque
-    private void supprimer(Photo photo) throws IOException, SQLException {
-        photoDAO.supprimer(photo);
-
-        Path dossier = dossier();
-        Path fichier = dossier.resolve(photo.getChemin()).normalize();
-        if (fichier.startsWith(dossier)) {
-            Files.deleteIfExists(fichier);
-        }
-        // Si c'était la principale, une autre photo prend sa place
-//        if (photo.isEstPrincipale()) {
-//            photoDAO.promouvoirPremiere(photo.getIdHotel(), photo.getIdChambre()));
-//        }
+    private void supprimer(Photo photo) throws IOException, SQLException, PhotoException {
+        photoservice.supprimer(photo);
     }
 
     // ---------- Petites méthodes utiles ----------
     private void afficher(HttpServletRequest req, HttpServletResponse resp, Hotel hotel, String erreur)
-            throws ServletException, IOException, SQLException, PhotoException, UtilisateurException, ChambreException, HotelException, ManagerException {
-        req.setAttribute("photos", photoDAO.photosDeHotel(hotel.getId()));
-        req.setAttribute("chambres", chambreDao.listeChambresEnDetailParIdHotel(hotel.getId()));
+    		throws ServletException, IOException, SQLException, PhotoException, UtilisateurException, ChambreException, HotelException, ManagerException {
+    	req.setAttribute("photos", photoservice.tousPhotosDansHotel(hotel));
+        req.setAttribute("chambres", chambreservice.tous_les_chambre_en_detail_dans_hotel(hotel));
         if (erreur != null) req.setAttribute("erreur", erreur);
         req.getRequestDispatcher("/WEB-INF/views/manager/photos.jsp").forward(req, resp);
     }
@@ -259,6 +280,5 @@ public class ManagerPhotoServlet extends HttpServlet {
 			// TODO Auto-generated catch block
 			throw new ServletException(e);
 		}
-
     }
 }

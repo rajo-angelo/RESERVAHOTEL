@@ -9,6 +9,7 @@ import dao.UtilisateurDao;
 import exception.ChambreException;
 import exception.HotelException;
 import exception.ManagerException;
+import exception.PhotoException;
 import exception.UtilisateurException;
 import model.Chambre;
 import model.Hotel;
@@ -115,14 +116,13 @@ public class HotelService {
 	
 	 
 	public Hotel trouver(Hotel hotel) throws HotelException , SQLException{
-		
 		try {
 			return hoteldao.trouverEnDetail(hotel);
-		} catch (UtilisateurException  | ManagerException  | ChambreException e) {
+		} catch (UtilisateurException  | ManagerException  | PhotoException | ChambreException e) {
 			throw new HotelException(e.getMessage());
 		} catch (SQLException e) {
 			throw new SQLException(e);
-		}
+		} 
 	}
 	
 	public Hotel trouverValideAveChambreDisponible(Hotel hotel) throws HotelException , SQLException{
@@ -130,7 +130,7 @@ public class HotelService {
 		try {
 			hotel.setStatut("valide");
 			return hoteldao.trouverAvecChambreDisponible(hotel);
-		} catch (UtilisateurException  | ManagerException  | ChambreException e) {
+		} catch (UtilisateurException  | ManagerException  | PhotoException | ChambreException e) {
 			throw new HotelException(e.getMessage());
 		} catch (SQLException e) {
 			throw new SQLException(e);
@@ -164,7 +164,7 @@ public class HotelService {
 			hotel.setStatut("valide");
 			return hoteldao.rechercherHotelDisponibleEnDetail(hotel, reservation);
 			
-		} catch ( HotelException | ManagerException | ChambreException | UtilisateurException e) {
+		} catch ( HotelException | ManagerException | ChambreException | UtilisateurException | PhotoException e) {
 			throw new HotelException(e.getMessage());
 		}
 		
@@ -175,7 +175,7 @@ public class HotelService {
 			Hotel hotel = new Hotel();
 			hotel.setStatut("valide");
 			return hoteldao.rechercherAvecManager(hotel);
-		} catch ( UtilisateurException  | HotelException | ManagerException | ChambreException e) {
+		} catch ( UtilisateurException  | HotelException | ManagerException | ChambreException | PhotoException e) {
 			// TODO Auto-generated catch block
 			throw new HotelException(e.getMessage());
 		}	
@@ -186,7 +186,7 @@ public class HotelService {
 		try {
 			hotel.setStatut("valide");
 			return hoteldao.rechercherAvecManager(hotel);
-		} catch ( UtilisateurException  | HotelException | ManagerException | ChambreException e) {
+		} catch ( UtilisateurException  | HotelException | ManagerException | ChambreException | PhotoException  e) {
 			// TODO Auto-generated catch block
 			throw new HotelException(e.getMessage());
 		}	
@@ -198,7 +198,7 @@ public class HotelService {
 		try {
 			return hoteldao.rechercherHotelDisponibleEnDetail(reservation);
 			
-		} catch ( HotelException | ManagerException | ChambreException | UtilisateurException e) {
+		} catch ( HotelException | ManagerException | PhotoException | ChambreException | UtilisateurException e) {
 			throw new HotelException(e.getMessage());
 		}
 		
@@ -234,7 +234,7 @@ public class HotelService {
 		try {
 			hotel.setStatut("valide");
 			return hoteldao.trouverHotelDisponibleEnDetail(hotel, reservation);
-		} catch (  UtilisateurException  | ManagerException | ChambreException e) {
+		} catch (  UtilisateurException  | PhotoException | ManagerException | ChambreException e) {
 			// TODO Auto-generated catch block
 			throw new HotelException(e.getMessage());
 		}

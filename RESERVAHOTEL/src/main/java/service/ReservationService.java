@@ -11,6 +11,7 @@ import exception.ChambreException;
 import exception.ClientException;
 import exception.HotelException;
 import exception.ManagerException;
+import exception.PhotoException;
 import exception.ReservationException;
 import exception.UtilisateurException;
 import jakarta.servlet.ServletException;
@@ -31,7 +32,7 @@ public class ReservationService {
 			}
 			reservation.setChambre(chambre);
 			reservationdao.creer(reservation);
-		} catch ( UtilisateurException | ChambreException e) {
+		} catch ( UtilisateurException | ChambreException | PhotoException e) {
 			// TODO Auto-generated catch block
 			throw new ReservationException(e.getMessage());
 		}
@@ -52,7 +53,7 @@ public class ReservationService {
 			reservation.setChambre(chambre);
 			
 			return reservation;
-		} catch ( UtilisateurException | ChambreException | HotelException | ManagerException e) {
+		} catch ( UtilisateurException | ChambreException | PhotoException | HotelException | ManagerException e) {
 			// TODO Auto-generated catch block
 			throw new ReservationException(e.getMessage());
 		}

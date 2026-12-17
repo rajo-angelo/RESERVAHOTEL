@@ -15,6 +15,8 @@ public class Hotel {
 	private String nom;
 	private ArrayList<Chambre> chambres;
 	private String statut;
+	private Photo photoPrincipale;
+	private ArrayList<Photo> photos;
 	
 	public Hotel() {
 		
@@ -83,6 +85,23 @@ public class Hotel {
 		this.chambres = chambres;
 	}
 	
+	public void setPhotoPrincipale(Photo photoPrincipale ) throws HotelException{
+		if(photoPrincipale == null) throw new HotelException("le photo principale  de l'hotel ne peut pas être vide !");
+		this.photoPrincipale = photoPrincipale;
+	}
+	
+	public ArrayList<Photo> getPhotos() {
+		return photos;
+	}
+	
+	public void setPhotos(ArrayList<Photo> photos) throws HotelException{
+		if(photos == null || photos.isEmpty() ) throw new HotelException("le(s) photo(s)  de l'hotel ne peut pas être vide !");
+		this.photos = photos;
+	}
+	
+	public Photo getPhotoPrincipale() {
+		return photoPrincipale;
+	}
 	
 	public int getId() {
 		return id;

@@ -1,5 +1,7 @@
 package model;
 
+import java.util.ArrayList;
+
 import exception.ChambreException;
 
 public class Chambre {
@@ -11,6 +13,8 @@ public class Chambre {
 	private int capacite;
 	private String description;
 	private String statut;
+	private Photo photoPrincipale;
+	private ArrayList<Photo> photos;
 	
 	public Chambre() {
 		
@@ -66,6 +70,24 @@ public class Chambre {
 	public void setStatut(String statut) throws ChambreException {
 		if(statut == null || statut.isBlank()) throw new ChambreException("Le type de chambre vide non valide !");
 		this.statut = statut;
+	}
+	
+	public void setPhotoPrincipale(Photo photoPrincipale ) throws ChambreException{
+		if(photoPrincipale == null) throw new ChambreException("le photo principale  de chambre ne peut pas être vide !");
+		this.photoPrincipale = photoPrincipale;
+	}
+	
+	public ArrayList<Photo> getPhotos() {
+		return photos;
+	}
+	
+	public void setPhotos(ArrayList<Photo> photos) throws ChambreException{
+		if(photos == null || photos.isEmpty() ) throw new ChambreException("le(s) photo(s)  de chambre ne peut pas être vide !");
+		this.photos = photos;
+	}
+	
+	public Photo getPhotoPrincipale() {
+		return photoPrincipale;
 	}
 	
 	public int getId() {

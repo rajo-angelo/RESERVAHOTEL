@@ -32,16 +32,16 @@
       <div class="grid">
         <c:forEach var="h" items="${hotels}">
           <article class="hotel-card">
-<%--             <a href="${ctx}/hotels/${h.id}" aria-label="Voir ${h.nom}">
+          <a href="${ctx}/hotels/?idHotel=${h.getId()}" aria-label="Voir ${h.getNom()}">
               <c:choose>
-                <c:when test="${not empty h.photoPrincipale}"><img class="thumb" src="${ctx}/uploads/${h.photoPrincipale}" alt="" loading="lazy"></c:when>
+                <c:when test="${not empty h.getPhotoPrincipale()}"><img class="thumb" src="${ctx}/photo?idPhoto=${h.getPhotoPrincipale().getId()}" alt="" loading="lazy"></c:when>
                 <c:otherwise><div class="ph"><c:out value="${h.getNom().substring(0,1)}"/></div></c:otherwise>
               </c:choose>
-            </a> --%>
+            </a>
             <div class="body">
               <h3><c:out value="${h.getNom()}"/></h3>
               <span class="muted"><c:out value="${h.getVille()}"/></span>
-              <%-- <span class="price">À partir de <fmt:formatNumber value="${h.prixMin}" pattern="#,##0"/> Ar / heur</span> --%>
+              <span class="price">À partir de <fmt:formatNumber value="123.1" pattern="#,##0"/> Ar / heur</span> 
               <a class="btn btn-outline" href="${ctx}/hotels/?idHotel=${h.getId()}">Voir les chambres</a>
             </div>
           </article>

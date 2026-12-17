@@ -25,14 +25,33 @@
     <div class="thumbs">
       <c:forEach var="p" items="${photos}">
         <figure>
-          <img class="thumb" src="/home/rajo/reeservahotel-uploads/${p.getChemin()}" alt="" loading="lazy">
+          <img class="thumb" src="${ctx}/photo?idPhoto=${p.getId()}" alt="" loading="lazy">
           <figcaption>
             <span class="small muted">${empty p.getIdChambre() ? 'Hôtel' : 'Chambre'} <c:if test="${p.isEstPrincipale()}"> - principale</c:if></span>
             <div class="btn-row">
               <c:if test="${not p.isEstPrincipale()}">
-                <form action="${ctx}/manager/photos/${p.getId()}/main" method="post"><button class="btn btn-outline btn-sm" type="submit">Principale</button></form>
+              	<form action="${ctx}/manager/photos/principale" method="post">
+              	<input type="hidden" name="idPhoto" value='<c:out value="${p.getId() }"></c:out>'>
+	              <c:if test="${empty p.getIdChambre() }">  	 
+	              	<input type="hidden" name="cible" value="hotel">	 	
+	              </c:if>
+	              <c:if test="${not empty p.getIdChambre() }"> 
+	             	 <input type="hidden" name="cible" value="chambre">
+	              	 <input type="hidden" name="idChambre" value='<c:out value="${p.getIdChambre() }"></c:out>'>
+	              </c:if> 
+	            <button class="btn btn-outline btn-sm" type="submit">Principale</button></form>  
               </c:if>
-              <form action="${ctx}/manager/photos/${p.getId()}/delete" method="post" data-confirm="Supprimer cette photo ?"><button class="btn btn-danger btn-sm" type="submit">Supprimer</button></form>
+              <form action="${ctx}/manager/photos/supprimer" method="post" data-confirm="Supprimer cette photo ?">
+                 <input type="hidden" name="idPhoto" value='<c:out value="${p.getId() }"></c:out>'>
+	              <c:if test="${empty p.getIdChambre() }">  	 
+	              	<input type="hidden" name="cible" value="hotel">	 	
+	              </c:if>
+	              <c:if test="${not empty p.getIdChambre() }"> 
+	             	 <input type="hidden" name="cible" value="chambre">
+	              	 <input type="hidden" name="idChambre" value='<c:out value="${p.getIdChambre() }"></c:out>'>
+	              </c:if> 
+              <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
+              </form>
             </div>
           </figcaption>
         </figure>
