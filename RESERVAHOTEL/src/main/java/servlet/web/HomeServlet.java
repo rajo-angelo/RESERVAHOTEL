@@ -34,7 +34,7 @@ public class HomeServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
 		try {
-			request.setAttribute("hotels", hotelservice.rechecherHotelDisponible());
+			request.setAttribute("hotels", hotelservice.n_hotel_populaire(5));
 			
 		} catch (HotelException e) {
 			// TODO Auto-generated catch block

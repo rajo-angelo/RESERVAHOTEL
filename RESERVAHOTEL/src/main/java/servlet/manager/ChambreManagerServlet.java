@@ -43,6 +43,17 @@ public class ChambreManagerServlet extends HttpServlet {
 		// TODO Auto-generated method stub
 		request.setCharacterEncoding("UTF-8");
 		
+    	Hotel hotel;
+		try {
+			hotel = monHotel(request,response);
+	        if (hotel == null) {
+	        	response.sendRedirect(request.getContextPath() + "/manager/hotel");
+	            return;
+	        }
+		} catch (UtilisateurException | HotelException | ManagerException | SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		
 		String pathInfo = request.getPathInfo();
 		if(pathInfo =="" || pathInfo=="/") {
@@ -90,10 +101,8 @@ public class ChambreManagerServlet extends HttpServlet {
 			
 		case "liste":
 			try {
-				Hotel hotel = monHotel(request,response);
-				if(hotel != null) {
-					request.setAttribute("chambres", monHotel(request,response).getChambres());
-				}
+				request.setAttribute("chambres", monHotel(request,response).getChambres());
+			
 			} catch (ManagerException | UtilisateurException | HotelException e) {
 				// TODO Auto-generated catch block
 				request.setAttribute("message", e.getMessage());
@@ -116,7 +125,6 @@ public class ChambreManagerServlet extends HttpServlet {
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
 		request.setCharacterEncoding("UTF-8");
-		
 
 		
 		String pathInfo = request.getPathInfo();
@@ -197,8 +205,6 @@ public class ChambreManagerServlet extends HttpServlet {
 		Hotel hotel = new Hotel();
 		manager.setId(utilisateur.getId());
 		hotel.setManager(manager);
-		
-		
 		
 		return hotelservice.trouver(hotel);
 	}

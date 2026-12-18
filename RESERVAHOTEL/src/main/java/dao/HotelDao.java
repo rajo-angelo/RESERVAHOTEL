@@ -353,6 +353,64 @@ public class HotelDao {
 		return liste;
 	}
 	
+	
+	public ArrayList<Hotel> liste_hotel_n_premier_populaire(int n) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException, PhotoException{
+		ArrayList<Hotel> liste = new ArrayList<>();
+		String sql = "SELECT h.id AS id, count(c.id) FROM hotels h INNER JOIN chambres c ON c.id_hotel = h.id INNER JOIN reservations r ON r.id_chambre = c.id WHERE r.statut != 'annulee' GROUP BY  h.id ORDER BY count(c.id) DESC LIMIT ?";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setInt(1, n);
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				Hotel hotel = new Hotel();
+				int id = res.getInt("id");
+				hotel.setId(id);
+				hotel.setStatut("valide");
+				
+				hotel = this.trouver_en_detail_hotel_disponible(hotel);
+				if(hotel != null) {
+					liste.add(hotel);
+				}
+			}
+		}
+		
+		return liste;
+	}
+	
+	
+	public Hotel trouver_en_detail_hotel_disponible(Hotel hotel) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException, PhotoException{
+		ArrayList<Hotel> liste = new ArrayList<>();
+		UtilisateurDao utilisateurdao = new UtilisateurDao();
+		
+		PhotoDao photodao = new PhotoDao();
+		Photo photoPrincipale = new Photo();
+		
+		String sql = creationRequette(hotel,"rechercher");
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,hotel,"rechercher");
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				
+				int idManager = res.getInt("id_manager");
+				Utilisateur utilisateur = new Utilisateur();
+				utilisateur.setId(idManager);
+				
+				hotel = remplireHotel(res);
+				hotel.setManager(utilisateurdao.trouverUtilisateurManager(utilisateur));
+				
+				photoPrincipale = photodao.trouverPhotoPrincipaleHotel(hotel.getId());
+				if(photoPrincipale != null) hotel.setPhotoPrincipale(photoPrincipale);
+
+				return hotel;
+			}
+		}
+		
+		return null;
+	}
+	
 	public ArrayList<Hotel> rechercherAvecChambre(Hotel hotel) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException, PhotoException{
 		ArrayList<Hotel> liste = new ArrayList<>();
 		ChambreDao chambredao = new ChambreDao();
@@ -510,8 +568,11 @@ public class HotelDao {
 				if(photos != null && !photos.isEmpty()) hotel.setPhotos(photos);
 				
 				ArrayList<Chambre> chambres = chambredao.rechercherAvecPhotoPrincipale(chambre);
-				if(chambres != null && !chambres.isEmpty()) hotel.setChambre(chambres);
-				return hotel;
+				if(chambres != null && !chambres.isEmpty()) {
+					hotel.setChambre(chambres);
+					return hotel;
+				}
+				
 			}
 		}
 		return null;
@@ -535,6 +596,35 @@ public class HotelDao {
 			}
 		}
 		return null;
+	}
+	
+	public int nombre_de_tous_le_reservation_dans_hotel(Hotel hotel) throws UtilisateurException, SQLException, HotelException, ManagerException {
+		String sql = "SELECT count(h.id) AS total FROM hotels h INNER JOIN chambres c ON c.id_hotel = h.id INNER JOIN reservations r ON r.id_chambre = c.id WHERE h.id = ?";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setInt(1, hotel.getId());
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				return res.getInt("total");
+			}
+		}
+		return 0;
+	}
+	
+	public int nombre_de_reservation_par_statut_dans_hotel(Hotel hotel, String statut) throws UtilisateurException, SQLException, HotelException, ManagerException {
+		String sql = "SELECT count(h.id) AS total FROM hotels h INNER JOIN chambres c ON c.id_hotel = h.id INNER JOIN reservations r ON r.id_chambre = c.id WHERE r.statut = ? AND h.id = ?";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setString(1, statut);
+			ps.setInt(2, hotel.getId());
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				return res.getInt("total");
+			}
+		}
+		return 0;
 	}
 	
 	
@@ -571,7 +661,7 @@ public class HotelDao {
 	}
 	
 
-	
+
 	
 	
 	

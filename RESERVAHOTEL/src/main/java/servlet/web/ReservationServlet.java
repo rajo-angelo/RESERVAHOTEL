@@ -55,9 +55,10 @@ public class ReservationServlet extends HttpServlet {
         Client client = new Client();
         
 		try {
+
 			int idChambre = Integer.parseInt(idStr);
 			chambre.setId(idChambre);	
-			chambre = hotelservice.trouverChambreEnDetail(chambre);
+			chambre = hotelservice.trouver_chambre_avec_photo_complet(chambre);
 			reservation.setChambre(chambre);
 			client.setId(utilisateur.getId());
 			reservation.setClient(client);
@@ -94,7 +95,7 @@ public class ReservationServlet extends HttpServlet {
 		try {
 			int idChambre = Integer.parseInt(idStr);
 			chambre.setId(idChambre);
-			chambre = hotelservice.trouverChambreEnDetail(chambre);
+			chambre = hotelservice.trouver_chambre_avec_photo_complet(chambre);
 			reservation.setChambre(chambre);
 			client.setId(utilisateur.getId());
 			reservation.setClient(client);
@@ -104,8 +105,9 @@ public class ReservationServlet extends HttpServlet {
 			reservation.setDateExpiration(request.getParameter("arrive"));
 			reservationservice.creer(reservation);
 			request.setAttribute("succes", "reservation reussi, veuiller attendre le menager pour confirmer !");
-			request.setAttribute("reservation", reservation);
-			request.getRequestDispatcher("/WEB-INF/views/client/formulairereservation.jsp").forward(request, response);
+			reservation.setChambre(chambre);
+			request.setAttribute("reservation",reservation );
+//			request.getRequestDispatcher("/WEB-INF/views/client/formulairereservation.jsp").forward(request, response);
 			} catch (ChambreException | ReservationException | UtilisateurException | HotelException e) {
 				request.setAttribute("erreur", e.getMessage());
 				request.setAttribute("reservation", reservation);

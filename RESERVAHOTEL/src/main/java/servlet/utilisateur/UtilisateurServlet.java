@@ -73,7 +73,7 @@ public class UtilisateurServlet extends HttpServlet {
 				throw new ServletException(e);
 			}
 	        
-	        request.getRequestDispatcher("/WEB-INF/views/client/profil.jsp").forward(request, response);
+	        request.getRequestDispatcher("/WEB-INF/views/utilisateur/profil.jsp").forward(request, response);
 
 			break;
 			
@@ -150,7 +150,7 @@ public class UtilisateurServlet extends HttpServlet {
 					// TODO Auto-generated catch block
 					request.setAttribute("utilisateur", utilisateur);
 					request.setAttribute("erreur", e.getMessage());
-					request.getRequestDispatcher("/WEB-INF/views/client/profil.jsp").forward(request, response);
+					request.getRequestDispatcher("/WEB-INF/views/utilisateur/profil.jsp").forward(request, response);
 				} catch (SQLException e) {
 					// TODO Auto-generated catch block
 					throw new ServletException(e);
@@ -172,7 +172,7 @@ public class UtilisateurServlet extends HttpServlet {
 					// TODO Auto-generated catch block
 					request.setAttribute("utilisateur", utilisateur);
 					request.setAttribute("erreur", e.getMessage());
-					request.getRequestDispatcher("/WEB-INF/views/client/profil.jsp").forward(request, response);
+					request.getRequestDispatcher("/WEB-INF/views/utilisateur/profil.jsp").forward(request, response);
 				} catch (SQLException e) {
 					// TODO Auto-generated catch block
 					throw new ServletException(e);

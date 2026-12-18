@@ -43,8 +43,9 @@ public class UtilisateurService {
 	}
 	
 	public void modifierProfil(Utilisateur utilisateur) throws UtilisateurException, SQLException {
-		if(utilisateurdao.trouverParId(utilisateur.getId()) == null) throw new UtilisateurException("Aucun utilisateur cible. ");
-		if(utilisateurdao.ExisteEmail(utilisateur.getEmail())) throw new UtilisateurException("Cet e-mail est déjà utilisé. ");
+		Utilisateur ancienne_utilisateur = utilisateurdao.trouverParId(utilisateur.getId()) ;
+		if(ancienne_utilisateur == null) throw new UtilisateurException("Aucun utilisateur cible. ");
+		if(utilisateurdao.ExisteEmail(utilisateur.getEmail()) && !ancienne_utilisateur.getEmail().equals(utilisateur.getEmail())) throw new UtilisateurException("Cet e-mail est déjà utilisé. ");
 		utilisateurdao.modifier(utilisateur);
 	}
 	

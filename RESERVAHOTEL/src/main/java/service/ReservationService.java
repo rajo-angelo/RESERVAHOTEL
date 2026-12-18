@@ -28,7 +28,7 @@ public class ReservationService {
 		try {
 			Chambre chambre = chambredao.trouverChambreDisponible(reservation);
 			if(chambre==null) {
-				throw new ReservationException("Chambre indisponible !");
+				throw new ReservationException("Cette chambre est indisponible pour le moment ! Choisissez autre heur ou date");
 			}
 			reservation.setChambre(chambre);
 			reservationdao.creer(reservation);
@@ -74,20 +74,18 @@ public class ReservationService {
 	
 	
 	public ArrayList<Reservation> listeReservatonDansHotel(Hotel hotel) throws ReservationException , SQLException{
-		
 		ArrayList<Reservation> reservations = new ArrayList<>();
 		ArrayList<Reservation> liste = new ArrayList<>();
 		try {
 			if(hotel.getChambres() == null || hotel.getChambres().isEmpty()) {
 				return liste;
 			}
-			
+			String idChambreStr = "";
 			for (Chambre chambre : hotel.getChambres()) {
-				Reservation reservation = new Reservation(chambre);
-				reservations = reservationdao.rechercherAvecChambreDeHotel(reservation);
-				if(reservations == null || reservations.isEmpty()) continue;
-				liste.addAll(reservations);
-			}	
+				idChambreStr = (idChambreStr==""?"":(idChambreStr + ", ")) + chambre.getId();
+			}
+			reservations = reservationdao.liste_reservation_dans_hotel(idChambreStr);
+			liste.addAll(reservations);
 			return liste;
 		} catch (  UtilisateurException | ClientException | ChambreException | HotelException
 				| ManagerException e) {
@@ -105,14 +103,12 @@ public class ReservationService {
 			if(hotel.getChambres() == null || hotel.getChambres().isEmpty()) {
 				return liste;
 			}
-			
+			String idChambreStr = "";
 			for (Chambre chambre : hotel.getChambres()) {
-				reservation.setChambre(chambre);
-				reservations = reservationdao.rechercherAvecChambreDeHotel(reservation);
-				if(reservations == null || reservations.isEmpty()) continue;
-				liste.addAll(reservations);
+				idChambreStr = (idChambreStr==""?"":(idChambreStr + ", ")) + chambre.getId();
 			}
-			System.out.println(" RASULTAT : " + liste.size() + " reservations reussie!");
+			reservations = reservationdao.recherche_reservation_dans_hotel(reservation,idChambreStr);
+			liste.addAll(reservations);
 			return liste;
 		} catch (  UtilisateurException | ClientException | ChambreException | HotelException
 				| ManagerException e) {

@@ -130,6 +130,65 @@ public class ReservationDao {
 		return liste;
 	}
 	
+	public ArrayList<Reservation> recherche_reservation_dans_hotel(Reservation reservation, String idChambreStr) throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException, ClientException{
+		ArrayList<Reservation> liste = new ArrayList<>();
+		ChambreDao chambredao = new ChambreDao();
+		Chambre chambre = new Chambre();
+		ClientDao clientdao = new ClientDao();
+		String sql = "SELECT * FROM reservations WHERE id_chambre in (?) AND statut = ?";
+		System.out.println(" ID CHAMBRE : " + idChambreStr + " DANS RECHERCHE ET STATUT = "+ reservation.getStatut());
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+			ps.setString(1, idChambreStr);
+			ps.setString(2, reservation.getStatut());
+			ResultSet res = ps.executeQuery();
+			while (res.next()) {
+				System.out.println(" ID CHAMBRE : " + idChambreStr + " PANDANT LE  RECHERCHE");
+				reservation = remplirReservation(res);				
+				Client client = new Client();
+				client.setId(res.getInt("id_utilisateur"));
+				client = clientdao.trouver(client);
+				reservation.setClient(client);
+				chambre.setId(res.getInt("id_chambre"));
+				chambre = chambredao.trouverDetail(chambre);
+				reservation.setChambre(chambre);	
+				liste.add(reservation);
+			}
+
+		}
+		
+		return liste;
+	}
+	
+	
+	// les id des chambres sous forme chaine ex: 1,2,3,2
+	public ArrayList<Reservation> liste_reservation_dans_hotel(String idChambreStr) throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException, ClientException{
+		ArrayList<Reservation> liste = new ArrayList<>();
+		ChambreDao chambredao = new ChambreDao();
+		Chambre chambre = new Chambre();
+		ClientDao clientdao = new ClientDao();
+		String sql = "SELECT * FROM reservations WHERE id_chambre in (?) ";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)
+				){
+			ps.setString(1, idChambreStr);
+			ResultSet res = ps.executeQuery();
+			while (res.next()) {
+				Reservation reservation = remplirReservation(res);				
+				Client client = new Client();
+				client.setId(res.getInt("id_utilisateur"));
+				client = clientdao.trouver(client);
+				reservation.setClient(client);
+				chambre.setId(res.getInt("id_chambre"));
+				chambre = chambredao.trouverDetail(chambre);
+				reservation.setChambre(chambre);	
+				liste.add(reservation);
+			}
+		}	
+		return liste;
+	}
+	
 	
 	public ArrayList<Reservation> rechercherParDateDansHotel(Reservation reservation, String date_depart) throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException, ClientException{
 		ArrayList<Reservation> liste = new ArrayList<>();
@@ -297,7 +356,7 @@ public class ReservationDao {
 	
 	
 	public int terminerReservationsPassees() throws SQLException{
-		String sql = "UPDATE reservations SET statut = 'terminee' WHERE statut = 'confirmee' AND date_arrive < CURDATE()";
+		String sql = "UPDATE reservations SET statut = 'terminee' WHERE statut IN ('confirmee','en_cours') AND date_arrive < CURDATE()";
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql)
 				){

@@ -47,13 +47,13 @@
       <c:forEach var="c" items="${hotel.getChambres()}">
         <article class="room">
            <c:choose>
-            <c:when test="${not empty chambre.getPhotoPrincipale()}">
-            	<img class="thumb" src="${ctx}/photo?idPhoto=${chambre.getPhotoPrincipale().getId()}" alt="" loading="lazy">
+			<c:when test="${not empty c.getPhotoPrincipale()}">
+            	<img class="thumb" src="${ctx}/photo?idPhoto=${c.getPhotoPrincipale().getId()}" alt="" loading="lazy">
             </c:when>
-            <c:otherwise><div class="ph"><c:out value="${chambre.getNom().substring(0,1)}"/></div></c:otherwise>
+            <c:otherwise><div class="ph"><c:out value="${c.getNom().substring(0,1)}"/></div></c:otherwise>
           </c:choose>
           <div>
-            <h3><c:out value="${chambre.getNom()}"/></h3>
+            <h3><c:out value="${c.getNom() }"></c:out></h3>
             <p class="muted small"><c:out value="${c.getType()}"/> - jusqu'à ${c.getCapacite()} personne(s)</p>
             <p><c:out value="${c.getDescription()}"/></p>
           </div>

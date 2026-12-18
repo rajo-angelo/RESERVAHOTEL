@@ -45,4 +45,17 @@
     </form>
   </div>
 </div>
+<div class="gallery">
+    <c:choose>
+      <c:when test="${not empty reservation.getChambre().getPhotos()}">
+        <img src="${ctx}/photo?idPhoto=${reservation.getChambre().getPhotoPrincipale().getId()}" alt="Photo principale de ${hotel.getNom()}">
+        <div class="side">
+          <c:forEach var="photo" items="${reservation.getChambre().getPhotos()}" begin="1" end="2">
+            <img src="${ctx}/photo?idPhoto=${reservation.getChambre().getId()}" alt="" loading="lazy">
+          </c:forEach>
+        </div>
+      </c:when>
+      <c:otherwise><div class="ph"><c:out value="${reservation.getChambre().getNom().substring(0,1)}"/></div></c:otherwise>
+    </c:choose>
+  </div>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

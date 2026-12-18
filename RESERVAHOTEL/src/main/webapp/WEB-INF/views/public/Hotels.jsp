@@ -23,7 +23,7 @@
       <div class="grid">
         <c:forEach var="h" items="${hotels}">
           <article class="hotel-card">
-           <a href="${ctx}/hotels/${h.id}?arrivee=${param.arrivee}&amp;depart=${param.depart}&amp;personnes=${param.personnes}" aria-label="Voir ${h.nom}">
+           <a href="${ctx}/hotels/?idHotel=${h.getId()}&arrive=${reservation.getDateExpiration()}&amp;depart=${reservation.getDateDepart()}&amp;personnes=${param.personnes}" aria-label="Voir ${h.getNom()}">
               <c:choose>
  				<c:when test="${not empty h.getPhotoPrincipale()}"><img class="thumb" src="${ctx}/photo?idPhoto=${h.getPhotoPrincipale().getId()}" alt="" loading="lazy"></c:when>
                 <c:otherwise><div class="ph"><c:out value="${h.getNom().substring(0,1)}"/></div></c:otherwise>

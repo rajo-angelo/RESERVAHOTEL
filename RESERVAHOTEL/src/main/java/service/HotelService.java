@@ -91,6 +91,18 @@ public class HotelService {
 	}
 	
 	
+	public Chambre trouver_chambre_avec_photo_complet(Chambre chambre) throws HotelException, SQLException {
+		try {
+
+			return chambredao.trouver_chambre_en_detail(chambre);
+
+		} catch (ChambreException | UtilisateurException | PhotoException | ManagerException e) {
+			// TODO Auto-generated catch block
+			throw new HotelException(e.getMessage());
+		} 
+	}
+	
+	
 	public void modifierChambre(Chambre chambre) throws ChambreException, SQLException {
 		try {
 			Chambre ancien = new Chambre();
@@ -235,6 +247,16 @@ public class HotelService {
 			hotel.setStatut("valide");
 			return hoteldao.trouverHotelDisponibleEnDetail(hotel, reservation);
 		} catch (  UtilisateurException  | PhotoException | ManagerException | ChambreException e) {
+			// TODO Auto-generated catch block
+			throw new HotelException(e.getMessage());
+		}
+	}
+
+
+	public ArrayList<Hotel> n_hotel_populaire(int i) throws HotelException, SQLException {
+		try {
+			return hoteldao.liste_hotel_n_premier_populaire(i);
+		} catch ( UtilisateurException |  HotelException | ManagerException | ChambreException | PhotoException e) {
 			// TODO Auto-generated catch block
 			throw new HotelException(e.getMessage());
 		}

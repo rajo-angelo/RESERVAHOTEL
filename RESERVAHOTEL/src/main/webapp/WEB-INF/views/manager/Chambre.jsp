@@ -15,10 +15,10 @@
       <c:forEach var="c" items="${chambres}">
         <tr>
           <td>
-<%--           	<c:choose>
-            	<c:when test="${not empty r.photoPrincipale}"><img class="thumb" style="width:96px;border-radius:6px" src="${ctx}/uploads/${r.photoPrincipale}" alt=""></c:when>
+             <c:choose>
+            	<c:when test="${not empty c.getPhotoPrincipale()}"><img class="thumb" style="width:96px;border-radius:6px" src="${ctx}/photo?idPhoto=${c.getPhotoPrincipale().getId()}" alt=""></c:when>
             	<c:otherwise><div class="ph sm"><c:out value="${r.nom.substring(0,1)}"/></div></c:otherwise>
-           	</c:choose> --%>
+           	</c:choose> 
           </td>
           <td><c:out value="${c.getNom()}"/></td><td><c:out value="${c.getType()}"/></td><td>${c.getCapacite()}</td>
           <td><fmt:formatNumber value="${c.getPrix()}" pattern="#,##0"/> Ar</td>

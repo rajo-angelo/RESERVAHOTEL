@@ -44,12 +44,16 @@ public class ReservationsManagerServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
 		Reservation reservation = new Reservation();
-		Hotel hotel = new Hotel();
+    	Hotel hotel;
+		hotel = monHotel(request,response);
+		if (hotel == null) {
+			response.sendRedirect(request.getContextPath() + "/manager/hotel");
+		    return;
+		}
 
 		ArrayList<Reservation> reservations = new ArrayList<>();
 		
 		try {
-			hotel = monHotel(request,response);
 			reservation.setStatut(request.getParameter("statut"));
 			reservation = new Reservation(reservation.getStatut());
 			reservations =	reservationservice.listeReservatonDansHotel(hotel,reservation);

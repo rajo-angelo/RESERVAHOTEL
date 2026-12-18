@@ -10,7 +10,7 @@
   <div class="alert alert-info">Votre hôtel est en cours de vérification. Vous pouvez déjà ajouter vos chambres et vos photos. Les clients le verront après validation.</div>
 </c:if>
 <div class="stats">
-  <div class="stat"><div class="muted small">Demandes à traiter</div><div class="n">${nbEnAttente}</div></div>
+  <div class="stat"><div class="muted small">Demandes à traiter</div><div class="n">${enAttente.size()}</div></div>
   <div class="stat"><div class="muted small">Chambres occupées aujourd'hui</div><div class="n">${nbOccupees} / ${nbChambres}</div></div>
   <div class="stat"><div class="muted small">Revenus du mois</div><div class="n"><fmt:formatNumber value="${revenusMois}" pattern="#,##0"/> Ar</div></div>
 </div>

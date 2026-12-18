@@ -69,7 +69,6 @@ public class ReservationClientServlet extends HttpServlet {
 			reservation.setStatut(request.getParameter("action"));
 			reservation.setId(Integer.parseInt(request.getParameter("id")));
 			reservationservice.modifier(reservation);
-			System.out.println(request.getParameter("action") + " de reservation");
 			response.sendRedirect(request.getContextPath() + "/client/reservations");
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block

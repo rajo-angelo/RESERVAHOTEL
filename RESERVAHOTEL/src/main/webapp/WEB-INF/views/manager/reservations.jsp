@@ -15,6 +15,7 @@
     <option value="en_cours" ${reservation.getStatut() == 'en_cours' ? 'selected' : ''}>En cours</option>
     <option value="refusee" ${reservation.getStatut() == 'refusee' ? 'selected' : ''}>Refusée</option>
     <option value="annulee" ${reservation.getStatut() == 'annulee' ? 'selected' : ''}>Annulée</option>
+    <option value="expiree" ${reservation.getStatut() == 'expiree' ? 'selected' : ''}>Expirée</option>
     <option value="terminee" ${reservation.getStatut() == 'terminee' ? 'selected' : ''}>Terminée</option>
   </select>
   <noscript><button class="btn btn-outline btn-sm" type="submit">Filtrer</button></noscript>
