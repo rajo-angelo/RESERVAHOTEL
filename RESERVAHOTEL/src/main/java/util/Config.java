@@ -27,4 +27,19 @@ public class Config {
         }
         return value.trim();
     }
+   
+    public static String get(String cle, String defaut) {
+    	
+    	String valeur = System.getProperty(cle);
+    	
+    	if(valeur == null || valeur.isBlank()) {
+    		valeur = System.getenv(cle);
+    	}
+    	
+    	if( valeur == null || valeur.isBlank()) {
+    		valeur = defaut;
+    	}
+    	
+    	return valeur;
+    }
 }

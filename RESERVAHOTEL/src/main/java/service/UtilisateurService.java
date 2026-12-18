@@ -1,20 +1,102 @@
 package service;
 
+import java.security.SecureRandom;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 
 import org.mindrot.jbcrypt.BCrypt;
 
 import dao.UtilisateurDao;
+import dao.InscriptionDao.Verification;
 import exception.UtilisateurException;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.Utilisateur;
+import util.EmailSender;
 
 
 public class UtilisateurService {
+	
+    // ---- Les règles, modifiables à un seul endroit ----
+    private static final int VALIDITE_MINUTES = 10;       // durée de vie d'un code
+    private static final int MAX_TENTATIVES = 5;          // essais autorisés par code
+    private static final int DELAI_RENVOI_SECONDES = 60;  // attente minimale entre deux envois
+
+    // SecureRandom = générateur imprévisible (Math.random() serait devinable)
+    private static final SecureRandom RNG = new SecureRandom();
+    
 	private final UtilisateurDao  utilisateurdao = new UtilisateurDao();
+	
+	public  Utilisateur inscrire(Utilisateur utilisateur, String confirme) throws UtilisateurException, SQLException, MessagingException {
+		if(utilisateurdao.ExisteEmail(utilisateur.getEmail())) {
+			throw new UtilisateurException("Cet e-mail est déjà utilisé. ");
+		}
+		if(!utilisateur.getMotDePasse().equals(confirme)) {
+			System.out.println("incompatible");
+			throw new UtilisateurException("Les mots de passe ne correspondent pas.");
+		}
+		String hash = BCrypt.hashpw(utilisateur.getMotDePasse(), BCrypt.gensalt(12));
+		utilisateur.setMotDePasse(hash);
+		int id = utilisateurdao.ajouter(utilisateur);
+		Utilisateur u = utilisateurdao.trouverParId(id);
+	     String code = genererCode();                                     // ex : "048213"
+	    String hashMdp = BCrypt.hashpw(u.getMotDePasse(), BCrypt.gensalt(12));  // mot de passe haché, jamais en clair
+	      
+	   
+    	try {
+			envoyerCode(u.getEmail(),code);
+		} catch (MessagingException e) {
+			// TODO Auto-generated catch block
+			utilisateurdao.supprimer(u);
+			throw e;
+		}
+    	System.out.println("EXISTE");
+		return u;
+	}
+	
+	
+	
+	private String hacher(String code) {
+		return BCrypt.hashpw(code, BCrypt.gensalt(10));
+	}
+	
+    private String genererCode() {
+        return String.format("%06d", RNG.nextInt(1_000_000));
+    }
+	
+    private void envoyerCode(String email, String code) throws MessagingException {
+        String texte = "Bonjour,\n\n"
+                + "Votre code de vérification est : " + code + "\n\n"
+                + "Il est valable " + VALIDITE_MINUTES + " minutes.\n"
+                + "Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message.\n";
+        EmailSender.envoyer(email, "Votre code de vérification", texte);
+    }
+    
+    public void renvoyerCode(String email) throws SQLException, MessagingException, UtilisateurException {
+
+        Utilisateur u = utilisateurdao.trouverParEmail(email);
+                
+
+        if (u.estVerifiee()) {
+            throw new IllegalArgumentException("Ce compte est déjà vérifié.");
+        }
+
+        // Anti-spam : on refuse si le dernier envoi date de moins de 60 secondes
+//        if (v.dernierEnvoi() != null) {
+//            long ecouleSec = (System.currentTimeMillis() - v.dernierEnvoi().getTime()) / 1000;
+//            if (ecouleSec < DELAI_RENVOI_SECONDES) {
+//                throw new IllegalArgumentException("Patientez encore "
+//                        + (DELAI_RENVOI_SECONDES - ecouleSec) + " seconde(s) avant de demander un nouveau code.");
+//            }
+//        }
+
+        String code = genererCode();
+//        dao.enregistrerNouveauCode(email, hacher(code), dans(VALIDITE_MINUTES), maintenant());
+        envoyerCode(email, code);
+    }
 
 	public ArrayList<Utilisateur> liste() throws SQLException, UtilisateurException {
 		return utilisateurdao.tousUtilisateurs();
@@ -24,13 +106,7 @@ public class UtilisateurService {
 		return utilisateurdao.rechercher(utilisateur);
 	}
 	
-	public void inscrire(Utilisateur utilisateur, String confirme) throws UtilisateurException, SQLException {
-		if(utilisateurdao.ExisteEmail(utilisateur.getEmail())) throw new UtilisateurException("Cet e-mail est déjà utilisé. ");
-		if(!utilisateur.getMotDePasse().equals(confirme)) throw new UtilisateurException("Les mots de passe ne correspondent pas.");
-		String hash = BCrypt.hashpw(utilisateur.getMotDePasse(), BCrypt.gensalt(12));
-		utilisateur.setMotDePasse(hash);
-		utilisateurdao.ajouter(utilisateur);
-	}
+
 	
 	public void modifierMotDePasse(Utilisateur utilisateur,String nouveau, String confirme) throws UtilisateurException, SQLException {
 		Utilisateur ancien = utilisateurdao.trouverParId(utilisateur.getId());
@@ -49,14 +125,21 @@ public class UtilisateurService {
 		utilisateurdao.modifier(utilisateur);
 	}
 	
-	public void login(HttpServletRequest request, HttpServletResponse response,String email, String mot_de_passe) throws UtilisateurException, SQLException {
+	public Utilisateur login(HttpServletRequest request, HttpServletResponse response,String email, String mot_de_passe) throws UtilisateurException, SQLException {
 		Utilisateur utilisateur = utilisateurdao.trouverParEmail(email);
 		
         if (utilisateur != null && mot_de_passe != null && BCrypt.checkpw(mot_de_passe, utilisateur.getMotDePasse())) {
+       
             HttpSession session = request.getSession();
-            request.changeSessionId();                      
-            session.setAttribute("utilisateur", utilisateur);
-            session.setMaxInactiveInterval(30 * 60);    
+            request.changeSessionId(); 
+            Utilisateur u = new Utilisateur();
+            u.setId(utilisateur.getId());
+            u.setNom(utilisateur.getNom());
+            u.setEmail(email);
+           
+            session.setAttribute("utilisateur", u);
+            session.setMaxInactiveInterval(30 * 60); 
+            return utilisateur;
         } else {
         	throw new UtilisateurException("Email ou mot de passe incorrect.");
         }

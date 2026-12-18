@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 
 import config.ConnexionBd;
@@ -129,7 +130,7 @@ public class UtilisateurDao {
 			ps.setString(1, email);
 			ResultSet res = ps.executeQuery();
 			if(res.next()) {
-			return remplireUtilisateur(res);
+				return remplireUtilisateur(res);
 			}
 		}
 
@@ -155,15 +156,19 @@ public class UtilisateurDao {
 	
 	
 	
-	public void ajouter(Utilisateur utilisateur) throws SQLException {
+	public int ajouter(Utilisateur utilisateur) throws SQLException {
 		String sql = creationRequette(utilisateur,"ajouter");
 		
 		try(Connection conn = ConnexionBd.getConnection();
-				PreparedStatement ps = conn.prepareStatement(sql);
-				){
-			
+				PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+				){		
 			preparationRequette(ps,utilisateur,"ajouter");
 			ps.executeUpdate();
+			
+			try(ResultSet cles = ps.getGeneratedKeys()){
+				cles.next();
+				return cles.getInt(1);
+			}
 		}
 	}
 	
@@ -175,6 +180,18 @@ public class UtilisateurDao {
 				){
 			
 			preparationRequette(ps,utilisateur,"modifier");
+			ps.executeUpdate();
+		}
+	}
+	
+	
+	public void supprimer(Utilisateur utilisateur) throws SQLException {
+		String sql = "DELETE FROM utilisateurs WHERE id = ? ";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setInt(1, utilisateur.getId());
 			ps.executeUpdate();
 		}
 	}

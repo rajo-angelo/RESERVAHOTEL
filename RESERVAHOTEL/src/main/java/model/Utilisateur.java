@@ -9,6 +9,7 @@ public class Utilisateur {
     protected String email;
     protected String mot_de_passe;
     protected String date_inscription;
+    protected String verification ;
 
     public Utilisateur() {
     }
@@ -84,6 +85,22 @@ public class Utilisateur {
     public String getMotDePasse() {
         return mot_de_passe;
     }
+    
+    public void setVerification(String verifie) throws UtilisateurException {
+    	if(verifie == null || verifie.isBlank()) {
+    		throw new UtilisateurException("Le statut de verification d'utilisateur ne doit etre vide");
+    	}
+    	
+    	this.verification = verifie;
+    }
+    
+    public boolean estVerifiee() throws UtilisateurException {
+    	if(verification == null || verification.isBlank()) {
+    		throw new UtilisateurException("Le statut de verification d'utilisateur ne doit etre vide");
+    	}
+    	
+    	return verification.equals("verifiee");
+    }
 
     public void setMotDePasse(String mot_de_passe) throws UtilisateurException {
         if (mot_de_passe == null || mot_de_passe.isBlank()) {
@@ -92,8 +109,15 @@ public class Utilisateur {
         if (mot_de_passe.length() < 6) {
             throw new UtilisateurException("Le mot de passe doit contenir au moins 6 caractères !");
         }
+        
+        if (mot_de_passe.length() > 70) {
+            throw new UtilisateurException("Mot de passe troi !");
+        }
+        
         this.mot_de_passe = mot_de_passe;
     }
+    
+    
 }
 
 

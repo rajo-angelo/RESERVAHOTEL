@@ -6,7 +6,7 @@
   <div class="form-card">
     <h1>Créer un compte</h1>
     <p class="muted">Créez un compte pour réserver une chambre.</p>
-    <c:if test="${not empty message}"><div class="alert alert-error" role="alert"><c:out value="${message}"/></div></c:if>
+    <c:if test="${not empty erreur}"><div class="alert alert-error" role="alert"><c:out value="${erreur}"/></div></c:if>
     <form action="${ctx}/inscription" method="post" data-match>
 		<input type="hidden" name="role" value="client">
       <div class="field"><label for="nom">Nom complet</label>
