@@ -1,5 +1,7 @@
 package model;
 
+import java.time.LocalDateTime;
+
 import exception.UtilisateurException;
 
 public class Utilisateur {
@@ -10,6 +12,10 @@ public class Utilisateur {
     protected String mot_de_passe;
     protected String date_inscription;
     protected String verification ;
+    protected String code_verification;
+    protected LocalDateTime dernier_envoi;
+    protected LocalDateTime date_expiration_code;
+    protected int tentatives = 0;
 
     public Utilisateur() {
     }
@@ -98,7 +104,6 @@ public class Utilisateur {
     	if(verification == null || verification.isBlank()) {
     		throw new UtilisateurException("Le statut de verification d'utilisateur ne doit etre vide");
     	}
-    	
     	return verification.equals("verifiee");
     }
 
@@ -111,12 +116,67 @@ public class Utilisateur {
         }
         
         if (mot_de_passe.length() > 70) {
-            throw new UtilisateurException("Mot de passe troi !");
+            throw new UtilisateurException("Mot de passe tros long !");
         }
         
         this.mot_de_passe = mot_de_passe;
     }
     
+    public void setCodeVerification(String code) throws UtilisateurException {
+        if (code == null || code.isBlank()) {
+            throw new UtilisateurException("Le code de verification est obligatoire !");
+        }
+        
+        if (code.length() > 70) {
+            throw new UtilisateurException("Mot de passe tros long !");
+        }
+        
+        this.code_verification = code;
+    }
+    
+    
+    
+    public String getCodeVerification() {
+    	return code_verification;
+    }
+    
+    public void setDateCodeExpiration(LocalDateTime date_expiration_code) throws UtilisateurException {
+        if (date_expiration_code == null) {
+            throw new UtilisateurException("Le date d'expiration ne peux pas etre vide !");
+        }
+        
+        this.date_expiration_code = date_expiration_code;
+    }
+    
+    public void setDateDernierEnvoi(LocalDateTime dernier_envoi) throws UtilisateurException {
+        if (dernier_envoi == null) {
+            throw new UtilisateurException("Le date de dernier envoi ne doit etre vide !");
+        }
+        
+        this.dernier_envoi = dernier_envoi;
+    }
+    
+    public void setTentative(int tentatives) throws UtilisateurException {
+        if (tentatives < 0 ) {
+            throw new UtilisateurException("Le nombre de tentaives peut etre entier positif !");
+        }
+        
+        this.tentatives = tentatives;
+    }
+    
+    
+    
+    public LocalDateTime getDateCodeExpiration() {
+    	return date_expiration_code;
+    }
+    
+    public LocalDateTime getDateDernierEnvoiCode() {
+    	return dernier_envoi;
+    }
+    
+    public int getTentatives() {
+    	return tentatives;
+    }
     
 }
 

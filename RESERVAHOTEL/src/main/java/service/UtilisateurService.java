@@ -35,15 +35,18 @@ public class UtilisateurService {
 			throw new UtilisateurException("Cet e-mail est déjà utilisé. ");
 		}
 		if(!utilisateur.getMotDePasse().equals(confirme)) {
-			System.out.println("incompatible");
 			throw new UtilisateurException("Les mots de passe ne correspondent pas.");
 		}
+		
 		String hash = BCrypt.hashpw(utilisateur.getMotDePasse(), BCrypt.gensalt(12));
 		utilisateur.setMotDePasse(hash);
-		int id = utilisateurdao.ajouter(utilisateur);
+	    String code = genererCode();                                     // ex : "048213"
+	    String hashMdp = BCrypt.hashpw(code, BCrypt.gensalt(12));
+	    utilisateur.setCodeVerification(hashMdp);
+		
+		int id = utilisateurdao.creer(utilisateur);
 		Utilisateur u = utilisateurdao.trouverParId(id);
-	     String code = genererCode();                                     // ex : "048213"
-	    String hashMdp = BCrypt.hashpw(u.getMotDePasse(), BCrypt.gensalt(12));  // mot de passe haché, jamais en clair
+ // mot de passe haché, jamais en clair
 	      
 	   
     	try {
@@ -55,6 +58,24 @@ public class UtilisateurService {
 		}
     	System.out.println("EXISTE");
 		return u;
+	}
+	
+	public  Utilisateur trouver_compte_envoyer_code(Utilisateur utilisateur) throws UtilisateurException, SQLException, MessagingException {
+		Utilisateur  utilisateur_trouver = utilisateurdao.trouverParEmail(utilisateur.getEmail());
+		if(utilisateur_trouver == null ) {
+			throw new UtilisateurException("Compte non trouver. ");
+		}
+
+	     String code = genererCode();                                     // ex : "048213"
+	      
+    	try {
+			envoyerCode(utilisateur_trouver.getEmail(),code);
+			utilisateurdao.change_code_verification(utilisateur_trouver.getId(), hacher(code));
+		} catch (MessagingException e) {
+			throw e;
+		}
+    	
+		return utilisateur_trouver;
 	}
 	
 	
@@ -110,11 +131,43 @@ public class UtilisateurService {
 	
 	public void modifierMotDePasse(Utilisateur utilisateur,String nouveau, String confirme) throws UtilisateurException, SQLException {
 		Utilisateur ancien = utilisateurdao.trouverParId(utilisateur.getId());
-		if( ancien == null) throw new UtilisateurException("Aucun utilisateur cible. ");
-		if(!BCrypt.checkpw(utilisateur.getMotDePasse(),ancien.getMotDePasse())) throw new UtilisateurException("Mot de passe incorecte.");
-		if(!nouveau.equals(confirme)) throw new UtilisateurException("Les mots de passe ne correspondent pas.");
+		if( ancien == null) {
+			throw new UtilisateurException("Aucun utilisateur cible. ");
+		}
+		
+		if(!BCrypt.checkpw(utilisateur.getMotDePasse(),ancien.getMotDePasse())) {
+			throw new UtilisateurException("Mot de passe incorecte.");
+		}
+		
+		if(!nouveau.equals(confirme)) {
+			throw new UtilisateurException("Les mots de passe ne correspondent pas.");
+		}
+		
 		String hash = BCrypt.hashpw(nouveau, BCrypt.gensalt(12));
 		utilisateur.setMotDePasse(hash);
+		utilisateurdao.modifier(utilisateur);
+	}
+	
+	public void modifierMotDePasseOublier(Utilisateur utilisateur,String code,String nouveau, String confirme) throws UtilisateurException, SQLException {
+		Utilisateur ancien = utilisateurdao.trouver_par_mail_avec_code_verification(utilisateur);
+		
+		if( ancien == null) {
+			throw new UtilisateurException("Aucun utilisateur cible. ");
+		}
+		
+		if(!BCrypt.checkpw(code,ancien.getCodeVerification())) {
+			throw new UtilisateurException("Mot de passe incorecte.");
+		}
+		
+		if(!nouveau.equals(confirme)) {
+			throw new UtilisateurException("Les mots de passe ne correspondent pas.");
+		}
+		
+		System.out.println(nouveau);
+		String hash = BCrypt.hashpw(nouveau, BCrypt.gensalt(12));
+		
+		utilisateur.setMotDePasse(hash);
+		System.out.println("Normale : " + nouveau + " HACHE : " + hash + " ou " + utilisateur.getMotDePasse());
 		utilisateurdao.modifier(utilisateur);
 	}
 	
@@ -125,20 +178,10 @@ public class UtilisateurService {
 		utilisateurdao.modifier(utilisateur);
 	}
 	
-	public Utilisateur login(HttpServletRequest request, HttpServletResponse response,String email, String mot_de_passe) throws UtilisateurException, SQLException {
+	public Utilisateur login(String email, String mot_de_passe) throws UtilisateurException, SQLException {
 		Utilisateur utilisateur = utilisateurdao.trouverParEmail(email);
 		
-        if (utilisateur != null && mot_de_passe != null && BCrypt.checkpw(mot_de_passe, utilisateur.getMotDePasse())) {
-       
-            HttpSession session = request.getSession();
-            request.changeSessionId(); 
-            Utilisateur u = new Utilisateur();
-            u.setId(utilisateur.getId());
-            u.setNom(utilisateur.getNom());
-            u.setEmail(email);
-           
-            session.setAttribute("utilisateur", u);
-            session.setMaxInactiveInterval(30 * 60); 
+        if (utilisateur != null && mot_de_passe != null && BCrypt.checkpw(mot_de_passe, utilisateur.getMotDePasse())) {   
             return utilisateur;
         } else {
         	throw new UtilisateurException("Email ou mot de passe incorrect.");

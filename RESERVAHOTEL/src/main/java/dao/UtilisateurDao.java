@@ -89,6 +89,9 @@ public class UtilisateurDao {
 		return null;
 	}
 	
+	
+
+	
 	public Manager trouverUtilisateurManager(Utilisateur utilisateur) throws UtilisateurException, SQLException, ManagerException {
 		utilisateur.setRole("manager");
 		String sql = creationRequette(utilisateur,"rechercher");
@@ -137,6 +140,42 @@ public class UtilisateurDao {
 		return null;
 	}
 	
+	public Utilisateur trouverParEmailpourInscription(String email) throws UtilisateurException, SQLException {
+		String sql = "SELECT *  FROM utilisateurs WHERE email = ? AND statut = 'non_verifiee'";
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setString(1, email);
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				Utilisateur utilisateur = remplireUtilisateur(res);
+//				utilisateur.setDateCodeExpiration(res.getLocalDateTime("code_expiration"));
+				return utilisateur;
+			}
+		}
+
+		return null;
+	}
+	
+	public Utilisateur trouver_par_mail_avec_code_verification(Utilisateur utilisateur) throws UtilisateurException, SQLException {
+		String sql = "SELECT *  FROM utilisateurs WHERE email = ?";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setString(1, utilisateur.getEmail());
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+				Utilisateur utilisateur_trouver = remplireUtilisateur(res);
+				utilisateur_trouver.setCodeVerification(res.getString("code_verification"));
+				System.out.println("CODE DE VERIFICATION TROUVER" + utilisateur_trouver.getCodeVerification() );
+				return utilisateur_trouver;
+			}
+		}
+
+		return null;
+	}
+	
 	public boolean ExisteEmail(String email) throws SQLException {
 		String sql = "SELECT COUNT(*) AS n FROM utilisateurs WHERE email = ?";
 		int nombre = 0;
@@ -172,9 +211,79 @@ public class UtilisateurDao {
 		}
 	}
 	
+	
+	public int creer(Utilisateur utilisateur) throws SQLException {
+		String sql = "INSERT INTO utilisateurs(nom, email, mot_de_passe, role, date_inscription, statut , code_verification , code_expiration, dernier_envoi) VALUES (?, ?, ?, ?, NOW(), 'non_verifiee', ?, NOW() + INTERVAL 10 MINUTE , NOW())";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+				){		
+			ps.setString(1, utilisateur.getNom());
+			ps.setString(2, utilisateur.getEmail());
+			ps.setString(3, utilisateur.getMotDePasse());
+			ps.setString(4, utilisateur.getRole());
+			ps.setString(5, utilisateur.getCodeVerification());
+			ps.executeUpdate();
+			
+			try(ResultSet cles = ps.getGeneratedKeys()){
+				cles.next();
+				return cles.getInt(1);
+			}
+		}
+	}
+	
+	public int EnregistrerNouveauCodeVerification(Utilisateur utilisateur) throws SQLException {
+		String sql = "UPDATE utilisateurs SET code_verification = ?  , code_expiration = NOW() + INTERVAL 10 MINUTE, dernier_envoi = NOW() , tentatives = 0 WHERE email = ? AND statut = 'non_verifiee'";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+				){		
+			ps.setString(1, utilisateur.getCodeVerification());
+			ps.setString(2, utilisateur.getEmail());
+			ps.executeUpdate();
+			
+			try(ResultSet cles = ps.getGeneratedKeys()){
+				cles.next();
+				return cles.getInt(1);
+			}
+		}
+	}
+	
+	public void varifier(Utilisateur utilisateur) throws SQLException {
+		
+		String sql = "UPDATE utilisateurs SET statut = 'verifiee', code_verification = NULL , code_expiration = NULL , tentatives = 0 WHERE id = ?";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setInt(1, utilisateur.getId());
+			ps.executeUpdate();
+		}
+		
+	}
+	
+	public void incrementerTantatives(Utilisateur utilisateur) throws SQLException {
+		
+		String sql = "UPDATE utilisateurs SET tantaives = tantatives + 1 WHERE email = ?";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ps.setString(1, utilisateur.getEmail());
+			ps.executeUpdate();
+		}
+		
+	}
+	
+
+	
+	
+	
+	
+	
 	public void modifier(Utilisateur utilisateur) throws SQLException {
 		String sql = creationRequette(utilisateur,"modifier");
-		
+		System.out.println("Normale : " +  utilisateur.getMotDePasse());
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
@@ -232,7 +341,9 @@ public class UtilisateurDao {
 	
 	
 	private Utilisateur remplireUtilisateur(ResultSet res) throws UtilisateurException, SQLException {
-		return new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"), res.getString("date_inscription"));
+		Utilisateur utilisateur = new Utilisateur(res.getInt("id"),res.getString("role"), res.getString("nom"), res.getString("email"),res.getString("mot_de_passe"), res.getString("date_inscription"));
+		utilisateur.setVerification(res.getString("statut"));
+		return utilisateur;
 
 	}
 	
@@ -261,12 +372,21 @@ public class UtilisateurDao {
 		}
 		
 		if(utilisateur.getMotDePasse() != null && !utilisateur.getMotDePasse().isBlank()) {
-			ps.setString(index, assigne + utilisateur.getMotDePasse() + assigne);
+			System.out.println("Normale : " +  utilisateur.getMotDePasse());
+			ps.setString(index, utilisateur.getMotDePasse());
+			System.out.println("Normale : " +  utilisateur.getMotDePasse());
 			index ++ ;
 		}
 		
 		if(utilisateur.getRole() != null && !utilisateur.getRole().isBlank()) {
 			ps.setString(index, assigne + utilisateur.getRole() + assigne);
+			index ++ ;
+		}
+		
+		if(utilisateur.getCodeVerification() != null && !utilisateur.getCodeVerification().isBlank()) {
+			System.out.println("Normale : " +  utilisateur.getCodeVerification());
+			ps.setString(index, utilisateur.getCodeVerification());
+			System.out.println("Normale : " +  utilisateur.getCodeVerification());
 			index ++ ;
 		}
 		
@@ -331,6 +451,11 @@ public class UtilisateurDao {
 			index ++ ;
 		}
 		
+		if(utilisateur.getCodeVerification() != null && !utilisateur.getCodeVerification().isBlank()) {
+			sql = sql + ( index==0?" ":separation)  + " code_verification "+ assigne;
+			index ++ ;
+		}
+		
 
 		
 		if(action.equals("modifier")) {
@@ -359,6 +484,20 @@ public class UtilisateurDao {
 		
 		System.out.println("requette  Utilisateurs "+ sql);
 		return sql;
+	}
+
+	public void change_code_verification(int id, String code) throws SQLException {
+		
+		String sql = "UPDATE utilisateurs SET code_verification = ? WHERE id = ?";
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			
+			ps.setString(1, code);
+			ps.setInt(2, id);
+			ps.executeUpdate();
+		}
 	}
 
 

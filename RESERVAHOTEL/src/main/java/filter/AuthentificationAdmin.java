@@ -15,6 +15,8 @@ import model.Utilisateur;
 
 import java.io.IOException;
 
+import exception.UtilisateurException;
+
 /**
  * Servlet Filter implementation class AuthentificationAdmin
  */
@@ -45,13 +47,17 @@ public class AuthentificationAdmin extends HttpFilter implements Filter {
 
         HttpSession session = req.getSession(false);
         Utilisateur utilisateur = (session != null )?( (Utilisateur) session.getAttribute("utilisateur")): null;
-        boolean connecte = session != null && utilisateur != null && utilisateur.getRole().equals("admin");
-
-        if (connecte) {
-            chain.doFilter(request, response);       // laisse passer vers la servlet
-        } else {
-            resp.sendRedirect(req.getContextPath() + "/login");
-        }
+		try {
+			boolean connecte = session != null && utilisateur != null && utilisateur.estVerifiee() && utilisateur.getRole().equals("admin");
+	        if (connecte) {
+	            chain.doFilter(request, response);       
+	        } else {
+	            resp.sendRedirect(req.getContextPath() + "/login");
+	        }
+		} catch (UtilisateurException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 	/**

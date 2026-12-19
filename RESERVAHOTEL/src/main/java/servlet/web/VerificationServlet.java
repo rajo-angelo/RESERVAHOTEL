@@ -11,13 +11,17 @@ import model.Utilisateur;
 
 import java.io.IOException;
 import java.sql.SQLException;
+
+import exception.UtilisateurException;
 import service.InscriptionService;
+import service.UtilisateurService;
 
 
 @WebServlet("/verification")
 public class VerificationServlet extends HttpServlet {
 
     private final InscriptionService service = new InscriptionService();
+    private final UtilisateurService utilisateurservice = new UtilisateurService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -28,7 +32,21 @@ public class VerificationServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/inscription");
             return;
         }
-        afficher(req, resp, email);
+        
+        String action = req.getParameter("action");
+        
+        if(action != null && action.equals("changermotdepasse")) {
+            int arobase = email.indexOf('@');
+            String masque = (arobase > 1) ? email.charAt(0) + "***" + email.substring(arobase) : email;
+            req.setAttribute("emailMasque", masque);
+            req.getRequestDispatcher("WEB-INF/views/public/changerMotDePasse.jsp").forward(req, resp);
+            
+        } else {
+        
+        	afficher(req, resp, email);
+        }
+        
+        
     }
 
     @Override
@@ -38,14 +56,19 @@ public class VerificationServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
 
         String email = emailEnAttente(req);
-        if (email == null) {
+        String action = req.getParameter("action");
+        boolean trouver = action!=null&&action.equals("trouver");
+        
+        if (email == null && !trouver) {
             resp.sendRedirect(req.getContextPath() + "/inscription");
             return;
         }
 
-        String action = req.getParameter("action");
+       
+        System.out.println("DANS VERIFICATION DONT L'ACTION EST :" +action);
 
         switch(action) {
+        
         case "valider":
 	        try {
 	            if ("renvoyer".equals(action)) {
@@ -73,10 +96,81 @@ public class VerificationServlet extends HttpServlet {
 	        
        case "oublier":
         	Utilisateur utilisateur = new Utilisateur();
-        
+            try {
+            	utilisateur.setEmail(email);
+				utilisateurservice.modifierMotDePasseOublier(utilisateur, req.getParameter("code"),req.getParameter("nouveamotdepasse"),req.getParameter("confirme"));
+	            req.getSession().removeAttribute("emailAVerifier");
+	            resp.sendRedirect(req.getContextPath() + "/login"); 
+	            
+	            return;
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				throw new ServletException(e);
+			} catch (UtilisateurException e) {
+				// TODO Auto-generated catch block
+				req.setAttribute("errer", e.getMessage());
+			} 	
+            req.getRequestDispatcher("WEB-INF/views/public/changerMotDePasse.jsp").forward(req, resp);
+
         	
         	break;
+        	
+       case "renvoyer":
+       	
+			try {
+				
+				service.renvoyerCode(email);
+				req.setAttribute("info", "Un nouveau code vient d'être envoyé.");
+			} catch (MessagingException e) {
+				getServletContext().log("Échec du renvoi de l'email", e);
+				req.setAttribute("erreur", "Impossible d'envoyer l'email. Réessayez plus tard.");
+			}
+			
+			catch (SQLException e) {
+				// TODO Auto-generated catch block
+				throw new ServletException(e);
+			}
+			
+           req.setAttribute("info", "Un nouveau code vient d'être envoyé.");
+           
+           afficher(req, resp, email);
+       		break;
+       		
+		case "trouver":
+			utilisateur = new Utilisateur();
+			try {
+				utilisateur.setEmail(req.getParameter("email"));
+				
+				utilisateur = utilisateurservice.trouver_compte_envoyer_code(utilisateur);
+			
+				req.getSession(true).setAttribute("emailAVerifier", utilisateur.getEmail());
+				resp.sendRedirect(req.getContextPath() + "/verification?action=changermotdepasse");
+				
+				return;
+			} catch (UtilisateurException e) {
+				// TODO Auto-generated catch block
+				req.setAttribute("erreur", e.getMessage());
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				throw new ServletException(e);
+			} catch (MessagingException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+				req.setAttribute("erreur","impossible d'envoyer le code de verification");
+			}
+			
+			req.setAttribute("utilisateur", utilisateur);
+			req.getRequestDispatcher("/WEB-INF/views/public/trouverCompte.jsp").forward(req, resp);
+			break;
         }
+        
+        
+        
+        
+        
+
+        	
+        	
     }
 
     /** Récupère l'email stocké en session à l'inscription (null s'il n'y en a pas). */

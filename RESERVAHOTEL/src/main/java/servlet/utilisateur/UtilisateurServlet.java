@@ -1,5 +1,6 @@
 package servlet.utilisateur;
 
+import jakarta.mail.MessagingException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -77,6 +78,8 @@ public class UtilisateurServlet extends HttpServlet {
 
 			break;
 			
+
+			
 			
 						
 		default:
@@ -116,7 +119,9 @@ public class UtilisateurServlet extends HttpServlet {
 				utilisateur.setNom(request.getParameter("nom"));
 				utilisateur.setEmail(request.getParameter("email"));
 				utilisateur.setMotDePasse(request.getParameter("motdepasse"));
-				utilisateurservice.inscrire(utilisateur, request.getParameter("confirme"));
+				
+				utilisateur = utilisateurservice.inscrire(utilisateur, request.getParameter("confirme"));
+			
 				response.sendRedirect(request.getContextPath() + "/login");
 			} catch (UtilisateurException e) {
 				// TODO Auto-generated catch block
@@ -126,6 +131,9 @@ public class UtilisateurServlet extends HttpServlet {
 			} catch (SQLException e) {
 				// TODO Auto-generated catch block
 				throw new ServletException(e);
+			} catch (MessagingException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
 			}
 			break;
 			
@@ -179,11 +187,7 @@ public class UtilisateurServlet extends HttpServlet {
 				}
 			}
 			break;
-			
-			
-		
-			
-			
+				
 		default:
 	
 			break;

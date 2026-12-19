@@ -1,5 +1,6 @@
 package servlet.web;
 
+import jakarta.mail.search.RecipientStringTerm;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -37,6 +38,12 @@ public class LoginServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
 		request.setCharacterEncoding("UTF-8");
+		String action = request.getParameter("action");
+		
+		if(action != null && !action.isBlank() && action.equals("oublier")) {
+			request.getRequestDispatcher("/WEB-INF/views/public/trouverCompte.jsp").forward(request, response);
+			return;
+		}
 	    request.getRequestDispatcher("/WEB-INF/views/public/login.jsp").forward(request, response);
 	}
 
@@ -48,17 +55,35 @@ public class LoginServlet extends HttpServlet {
 		request.setCharacterEncoding("UTF-8");
 	
 		try {
-			utilisateurservice.login(request, response, request.getParameter("email"), request.getParameter("motdepasse"));
-			response.sendRedirect(request.getContextPath() + "/home");
+			Utilisateur utilisateur = utilisateurservice.login(request.getParameter("email"), request.getParameter("motdepasse"));
+            HttpSession session = request.getSession();
+            request.changeSessionId(); 
+            Utilisateur u = new Utilisateur();
+            u.setId(utilisateur.getId());
+            u.setNom(utilisateur.getNom());
+            u.setEmail(utilisateur.getEmail());
+            u.setVerification(utilisateur.estVerifiee()?"verifiee":"non_verifiee");
+           
+            
+            if(u.estVerifiee()) {
+            	session.setAttribute("utilisateur", u);
+            	session.setMaxInactiveInterval(30 * 60); 
+            	response.sendRedirect(request.getContextPath() + "/home");
+            } else {
+    			request.getSession(true).setAttribute("emailAVerifier", utilisateur.getEmail());
+    			response.sendRedirect(request.getContextPath() + "/verification");
+            }
+			return;
 		} catch (UtilisateurException e) {
 			// TODO Auto-generated catch block
 			request.setAttribute("erreur", e.getMessage());
-			request.setAttribute("email", request.getParameter("email"));
-			request.getRequestDispatcher("/WEB-INF/views/public/login.jsp").forward(request, response);
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			throw new ServletException(e);
 		}
+		
+		request.setAttribute("email", request.getParameter("email"));
+		request.getRequestDispatcher("/WEB-INF/views/public/login.jsp").forward(request, response);
 	}
 
 }
