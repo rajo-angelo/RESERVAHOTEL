@@ -12,3 +12,4 @@ config.properties
 .env
 *.key
 ConnexionBd.java
+db.properties
