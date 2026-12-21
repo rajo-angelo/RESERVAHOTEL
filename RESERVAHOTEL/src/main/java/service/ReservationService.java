@@ -24,26 +24,33 @@ public class ReservationService {
 	private final ChambreDao chambredao = new ChambreDao();
 	private final ReservationDao reservationdao = new ReservationDao();
 	
-	public void creer(Reservation reservation) throws SQLException, ReservationException {
-		try {
-			Chambre chambre = chambredao.trouverChambreDisponible(reservation);
+	public void creer(Reservation reservation) throws SQLException, ReservationException, HotelException, ManagerException, UtilisateurException, ChambreException, PhotoException {
+
+			Chambre chambre = chambredao.trouver(reservation.getChambre());
 			if(chambre==null) {
 				throw new ReservationException("Cette chambre est indisponible pour le moment ! Choisissez autre heur ou date");
 			}
+			
+			if(chambre.getCapacite() < reservation.getPersonnes()) {
+				throw new ReservationException("La capacitee maximum de cette chambre est " + chambre.getCapacite());
+			}
+			
+			Chambre chambredispo = chambredao.trouverChambreDisponible(reservation);
+			if(chambredispo==null) {
+				throw new ReservationException("Cette chambre est indisponible pour le moment ! Choisissez autre heur ou date");
+			}
+			
 			reservation.setChambre(chambre);
 			reservationdao.creer(reservation);
-		} catch ( UtilisateurException | ChambreException | PhotoException e) {
-			// TODO Auto-generated catch block
-			throw new ReservationException(e.getMessage());
-		}
+
 	}
 	
 	public void modifier(Reservation reservation) throws SQLException {
 		reservationdao.modifier(reservation);
 	}
 	
-	public Reservation AvantReservation(Reservation reservation) throws SQLException, ReservationException {
-		try {
+	public Reservation AvantReservation(Reservation reservation) throws SQLException, ReservationException, UtilisateurException, ChambreException, HotelException, ManagerException, PhotoException {
+
 			
 			Chambre	chambre = chambredao.trouverChambreDisponibleDetail(reservation);
 
@@ -53,10 +60,7 @@ public class ReservationService {
 			reservation.setChambre(chambre);
 			
 			return reservation;
-		} catch ( UtilisateurException | ChambreException | PhotoException | HotelException | ManagerException e) {
-			// TODO Auto-generated catch block
-			throw new ReservationException(e.getMessage());
-		}
+
 	}
 	
 	

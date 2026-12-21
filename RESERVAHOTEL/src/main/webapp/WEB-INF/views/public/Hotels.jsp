@@ -10,8 +10,11 @@
     <div class="field" style="margin:0"><label for="depart">Départ</label><input id="depart" type="datetime-local" name="depart" value="<c:out value='${reservation.getDateDepart()}'/>"></div>
     <div class="field" style="margin:0"><label for="arrive">Arrivée</label><input id="arrive" type="datetime-local" name="arrive" value="<c:out value='${reservation.getDateExpiration()}'/>"></div>
 
-    <div class="field" style="margin:0"><label for="personnes">Personnes</label><input id="personnes" type="number" name="personnes" min="1" max="20" value="${empty reservation.getPersonnes() ? 1 : reservation.getPersonnes()}"></div>
-    <button class="btn btn-primary" type="submit">Filtrer</button>
+    <div class="field" style="margin:0"><label for="personnes">Personnes</label><input id="personnes" type="number" name="personnes"  value="${empty reservation.getPersonnes() ? 1 : reservation.getPersonnes()}"></div>
+   <div>
+   		<button class="btn btn-primary" type="submit">Filtrer</button>
+    	<button class="btn btn-danger btn-sm" type="reset">Annuler</button>
+    </div> 
   </form>
 
   <c:choose>

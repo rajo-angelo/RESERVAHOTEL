@@ -41,28 +41,52 @@ public class HotelDetailServlet extends HttpServlet {
 		Hotel hotel = new Hotel();
 		
 		String idStr = request.getParameter("idHotel");
+		
+		if(idStr == null || idStr.isBlank()) {
+			response.sendRedirect(request.getContextPath() + "/hotels");
+			return;
+		}
+		
 		int idHotel = Integer.parseInt(idStr);
+		
+		try {
+			hotel.setId(idHotel);
+			hotel = hotelservice.trouverValideAveChambreDisponible(hotel);
+		} catch (HotelException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
+		
+		
+		try {
+			reservation.setPersonnes(Integer.parseInt(request.getParameter("personnes")));
+			hotel = hotelservice.trouverChambreDisponibleDanshotel(hotel, reservation);	
+		} catch (ReservationException | HotelException e) {
+			e.printStackTrace();				
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		} catch(NumberFormatException e) {
+			e.printStackTrace();
+		}
 
 		try {
-			hotel.setId(idHotel);	
-				try {
-//					reservation.setPersonnes(Integer.parseInt(request.getParameter("personnes")));
-					reservation.setDateDepart(request.getParameter("depart"));
-					reservation.setDateExpiration(request.getParameter("arrive"));
-					System.out.println("Dans le recherche dispo sur un hotels specifie :"+ request.getParameter("arrive"));
-					hotel = hotelservice.rechercheChambreDisponibleDanshotel(hotel, reservation);	
-				} catch (ReservationException e) {
-					System.out.println("Erreur de rechercha en reservation :"+ e.getMessage() + request.getParameter("arrive"));
-					
-					hotel = hotelservice.trouverValideAveChambreDisponible(hotel);
-				}
+				reservation.setDateDepart(request.getParameter("depart"));
+				reservation.setDateExpiration(request.getParameter("arrive"));
+
+				hotel = hotelservice.trouverChambreDisponibleDanshotel(hotel, reservation);	
 				
 			} catch (HotelException e) {
 				// TODO Auto-generated catch block
 				request.setAttribute("message", e.getMessage());
-				System.out.println("Erreur dans la recherche d'hotel : " + e.getMessage());
 			} catch( SQLException e) {
 				throw new ServletException(e);
+			} catch (ReservationException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
 			}
 		
 			request.setAttribute("hotel", hotel);

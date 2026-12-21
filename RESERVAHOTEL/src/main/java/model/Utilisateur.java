@@ -1,8 +1,9 @@
 package model;
 
 import java.time.LocalDateTime;
-
+import java.sql.Timestamp;
 import exception.UtilisateurException;
+
 
 public class Utilisateur {
     protected int id;
@@ -13,8 +14,8 @@ public class Utilisateur {
     protected String date_inscription;
     protected String verification ;
     protected String code_verification;
-    protected LocalDateTime dernier_envoi;
-    protected LocalDateTime date_expiration_code;
+    protected Timestamp dernier_envoi;
+    protected Timestamp date_expiration_code;
     protected int tentatives = 0;
 
     public Utilisateur() {
@@ -140,7 +141,7 @@ public class Utilisateur {
     	return code_verification;
     }
     
-    public void setDateCodeExpiration(LocalDateTime date_expiration_code) throws UtilisateurException {
+    public void setDateCodeExpiration(Timestamp date_expiration_code) throws UtilisateurException {
         if (date_expiration_code == null) {
             throw new UtilisateurException("Le date d'expiration ne peux pas etre vide !");
         }
@@ -148,7 +149,7 @@ public class Utilisateur {
         this.date_expiration_code = date_expiration_code;
     }
     
-    public void setDateDernierEnvoi(LocalDateTime dernier_envoi) throws UtilisateurException {
+    public void setDateDernierEnvoi(Timestamp dernier_envoi) throws UtilisateurException {
         if (dernier_envoi == null) {
             throw new UtilisateurException("Le date de dernier envoi ne doit etre vide !");
         }
@@ -166,11 +167,11 @@ public class Utilisateur {
     
     
     
-    public LocalDateTime getDateCodeExpiration() {
+    public Timestamp getDateCodeExpiration() {
     	return date_expiration_code;
     }
     
-    public LocalDateTime getDateDernierEnvoiCode() {
+    public Timestamp getDateDernierEnvoiCode() {
     	return dernier_envoi;
     }
     

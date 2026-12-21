@@ -17,12 +17,12 @@
     <form action="${ctx}/reservation/creer" method="post" data-price="${room.prixParNuit.toPlainString()}">
       <input type="hidden" name="idChambre" value="${reservation.getChambre().getId()}">
       <div class="two">
-        <div class="field"><label for="depart">Départ</label><input id="depart" type="datetime-local" name="depart" value="<c:out value='${reservation.getDateDepart()}'/>" required></div>
-        <div class="field"><label for="arrive">Arrivée</label><input id="arrive" type="datetime-local" name="arrive" value="<c:out value='${reservation.getDateExpiration()}'/>" required></div>
+        <div class="field"><label for="depart">Départ</label><input id="depart" type="datetime-local" name="depart" value="<c:out value='${param.depart}'/>" required></div>
+        <div class="field"><label for="arrive">Arrivée</label><input id="arrive" type="datetime-local" name="arrive" value="<c:out value='${param.arrive}'/>" required></div>
 
       </div>
       <div class="field"><label for="nb">Nombre de personnes</label>
-        <input id="nb" type="number" name="nbPersonnes" min="1" max="${reservation.getChambre().getCapacite()}" value="${empty reservation.getPersonnes() ? 1 : reservation.getPersonnes()}" required></div>
+        <input id="nb" type="number" name="personnes"  value="${empty param.personnes ? 1 : param.personnes}" required></div>
       <p><strong>Total estimé : <span id="total"> <c:out value="${ reservation.getPrixTotal()}"></c:out> </span></strong></p>
       <p class="muted small">Votre demande sera en attente jusqu'à la confirmation de l'hôtel.</p>
       <div class="btn-row">

@@ -59,6 +59,10 @@ public class InscriptionServlet extends HttpServlet {
 			
 			
 			request.getSession(true).setAttribute("emailAVerifier", utilisateur.getEmail());
+			
+            //a supprimer si on verifie vraiement l'email
+			request.getSession(false).setAttribute("code", utilisateur.getCodeVerification() );
+            
 			response.sendRedirect(request.getContextPath() + "/verification");
 			
 			return;

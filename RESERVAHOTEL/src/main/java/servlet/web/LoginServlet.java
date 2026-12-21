@@ -62,6 +62,7 @@ public class LoginServlet extends HttpServlet {
             u.setId(utilisateur.getId());
             u.setNom(utilisateur.getNom());
             u.setEmail(utilisateur.getEmail());
+            u.setRole(utilisateur.getRole());
             u.setVerification(utilisateur.estVerifiee()?"verifiee":"non_verifiee");
            
             
@@ -71,6 +72,8 @@ public class LoginServlet extends HttpServlet {
             	response.sendRedirect(request.getContextPath() + "/home");
             } else {
     			request.getSession(true).setAttribute("emailAVerifier", utilisateur.getEmail());
+    			
+    			request.getSession(false).setAttribute("code", utilisateur.getCodeVerification() );
     			response.sendRedirect(request.getContextPath() + "/verification");
             }
 			return;

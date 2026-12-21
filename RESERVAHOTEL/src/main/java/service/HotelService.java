@@ -91,15 +91,9 @@ public class HotelService {
 	}
 	
 	
-	public Chambre trouver_chambre_avec_photo_complet(Chambre chambre) throws HotelException, SQLException {
-		try {
-
+	public Chambre trouver_chambre_avec_photo_complet(Chambre chambre) throws HotelException, SQLException, UtilisateurException, ChambreException, PhotoException, ManagerException {
+		
 			return chambredao.trouver_chambre_en_detail(chambre);
-
-		} catch (ChambreException | UtilisateurException | PhotoException | ManagerException e) {
-			// TODO Auto-generated catch block
-			throw new HotelException(e.getMessage());
-		} 
 	}
 	
 	
@@ -182,11 +176,34 @@ public class HotelService {
 		
 	}
 	
+	public ArrayList<Hotel> rechecher_hotel_disponible(Hotel hotel, Reservation reservation) throws HotelException, SQLException   {
+		try {
+			hotel.setStatut("valide");
+			return hoteldao.rechercherHotelDisponibleEnDetail(hotel, reservation);
+			
+		} catch ( HotelException | ManagerException | ChambreException | UtilisateurException | PhotoException e) {
+			throw new HotelException(e.getMessage());
+		}
+		
+	}
+	
 	public ArrayList<Hotel> rechecherHotelDisponible() throws HotelException, SQLException   {
 		try {
 			Hotel hotel = new Hotel();
 			hotel.setStatut("valide");
 			return hoteldao.rechercherAvecManager(hotel);
+		} catch ( UtilisateurException  | HotelException | ManagerException | ChambreException | PhotoException e) {
+			// TODO Auto-generated catch block
+			throw new HotelException(e.getMessage());
+		}	
+	
+	}
+	
+	public ArrayList<Hotel> rechecher_hotel_disponible_a_chaémbre_disponible() throws HotelException, SQLException   {
+		try {
+			Hotel hotel = new Hotel();
+			hotel.setStatut("valide");
+			return hoteldao.rechercher_en_detail_hotel_a_chambres_disponible(hotel);
 		} catch ( UtilisateurException  | HotelException | ManagerException | ChambreException | PhotoException e) {
 			// TODO Auto-generated catch block
 			throw new HotelException(e.getMessage());
@@ -242,7 +259,7 @@ public class HotelService {
 	}
 	
 	
-	public Hotel rechercheChambreDisponibleDanshotel(Hotel hotel, Reservation reservation) throws SQLException, HotelException {
+	public Hotel trouverChambreDisponibleDanshotel(Hotel hotel, Reservation reservation) throws SQLException, HotelException {
 		try {
 			hotel.setStatut("valide");
 			return hoteldao.trouverHotelDisponibleEnDetail(hotel, reservation);

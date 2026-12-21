@@ -6,8 +6,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Optional;
 
 import config.ConnexionBd;
+import dao.InscriptionDao.Verification;
 import exception.ClientException;
 import exception.ManagerException;
 import exception.UtilisateurException;
@@ -176,6 +178,31 @@ public class UtilisateurDao {
 		return null;
 	}
 	
+	public Utilisateur lireVerification(Utilisateur utilisateur) throws SQLException, UtilisateurException {
+		String sql = "SELECT id, email, statut, code_verification, code_expiration, tentatives, dernier_envoi "
+		+ "FROM utilisateurs WHERE email = ?";
+		try (Connection cn = ConnexionBd.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
+			ps.setString(1, utilisateur.getEmail());                          
+			try (ResultSet rs = ps.executeQuery()) {
+			if (rs.next()) {
+				Utilisateur u = new Utilisateur();
+				u.setEmail(rs.getString("email"));
+				u.setId(rs.getInt("id"));
+				u.setVerification( rs.getString("statut"));
+				u.setCodeVerification(rs.getString("code_verification"));
+				u.setDateCodeExpiration(rs.getTimestamp("code_expiration"));
+				u.setTentative(rs.getInt("tentatives"));
+				u.setDateDernierEnvoi(rs.getTimestamp("dernier_envoi"));
+				
+				return u;
+
+			}
+			}
+		}
+		
+		return null;
+	}
+	
 	public boolean ExisteEmail(String email) throws SQLException {
 		String sql = "SELECT COUNT(*) AS n FROM utilisateurs WHERE email = ?";
 		int nombre = 0;
@@ -264,11 +291,12 @@ public class UtilisateurDao {
 	
 	public void incrementerTantatives(Utilisateur utilisateur) throws SQLException {
 		
-		String sql = "UPDATE utilisateurs SET tantaives = tantatives + 1 WHERE email = ?";
+		String sql = "UPDATE utilisateurs SET tantaives = ? WHERE email = ?";
 		
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
+			ps.setInt(1, utilisateur.getTentatives());
 			ps.setString(1, utilisateur.getEmail());
 			ps.executeUpdate();
 		}
@@ -283,7 +311,7 @@ public class UtilisateurDao {
 	
 	public void modifier(Utilisateur utilisateur) throws SQLException {
 		String sql = creationRequette(utilisateur,"modifier");
-		System.out.println("Normale : " +  utilisateur.getMotDePasse());
+
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
@@ -384,9 +412,7 @@ public class UtilisateurDao {
 		}
 		
 		if(utilisateur.getCodeVerification() != null && !utilisateur.getCodeVerification().isBlank()) {
-			System.out.println("Normale : " +  utilisateur.getCodeVerification());
 			ps.setString(index, utilisateur.getCodeVerification());
-			System.out.println("Normale : " +  utilisateur.getCodeVerification());
 			index ++ ;
 		}
 		

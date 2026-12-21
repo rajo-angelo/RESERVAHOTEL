@@ -30,7 +30,7 @@ public class HotelManagerServlet extends HttpServlet {
      */
     public HotelManagerServlet() {
         super();
-        // TODO Auto-generated constructor stub
+        // TODO Auto-generated constructo	r stub
     }
 
 	/**
@@ -122,7 +122,11 @@ public class HotelManagerServlet extends HttpServlet {
 	private Manager moi(HttpServletRequest request, HttpServletResponse response) throws UtilisateurException, ManagerException {
 		HttpSession session = request.getSession(false);
 		Utilisateur utilisateur = (Utilisateur) session.getAttribute("utilisateur");
-		Manager manager = new Manager(utilisateur.getId(),utilisateur.getRole(),utilisateur.getNom(),utilisateur.getEmail(),utilisateur.getMotDePasse(),utilisateur.getDateInscription());
+		Manager manager = new Manager();
+		manager.setId(utilisateur.getId());
+		manager.setRole(utilisateur.getRole());
+		manager.setNom(utilisateur.getNom());
+		manager.setEmail(utilisateur.getEmail());
 		return manager;
 	}
 }

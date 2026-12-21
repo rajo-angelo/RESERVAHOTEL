@@ -46,7 +46,6 @@ public class UtilisateurService {
 		
 		int id = utilisateurdao.creer(utilisateur);
 		Utilisateur u = utilisateurdao.trouverParId(id);
- // mot de passe haché, jamais en clair
 	      
 	   
     	try {
@@ -57,6 +56,9 @@ public class UtilisateurService {
 			throw e;
 		}
     	System.out.println("EXISTE");
+    	
+    	//a supprimer si on verifie vraiment par email
+    	u.setCodeVerification(code);  	
 		return u;
 	}
 	
@@ -66,7 +68,7 @@ public class UtilisateurService {
 			throw new UtilisateurException("Compte non trouver. ");
 		}
 
-	     String code = genererCode();                                     // ex : "048213"
+	     String code = genererCode();                                     
 	      
     	try {
 			envoyerCode(utilisateur_trouver.getEmail(),code);
@@ -75,6 +77,8 @@ public class UtilisateurService {
 			throw e;
 		}
     	
+    	//a supprimer si on verifie vraiment par email
+    	utilisateur_trouver.setCodeVerification(code);
 		return utilisateur_trouver;
 	}
 	
@@ -93,7 +97,8 @@ public class UtilisateurService {
                 + "Votre code de vérification est : " + code + "\n\n"
                 + "Il est valable " + VALIDITE_MINUTES + " minutes.\n"
                 + "Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message.\n";
-        EmailSender.envoyer(email, "Votre code de vérification", texte);
+        System.out.println(texte);
+        //        EmailSender.envoyer(email, "Votre code de vérification", texte);
     }
     
     public void renvoyerCode(String email) throws SQLException, MessagingException, UtilisateurException {
@@ -105,9 +110,9 @@ public class UtilisateurService {
             throw new IllegalArgumentException("Ce compte est déjà vérifié.");
         }
 
-        // Anti-spam : on refuse si le dernier envoi date de moins de 60 secondes
+//         Anti-spam : on refuse si le dernier envoi date de moins de 60 secondes
 //        if (v.dernierEnvoi() != null) {
-//            long ecouleSec = (System.currentTimeMillis() - v.dernierEnvoi().getTime()) / 1000;
+//            long ecouleSec = (System.currentTimeMillis() - u.get().getTime()) / 1000;
 //            if (ecouleSec < DELAI_RENVOI_SECONDES) {
 //                throw new IllegalArgumentException("Patientez encore "
 //                        + (DELAI_RENVOI_SECONDES - ecouleSec) + " seconde(s) avant de demander un nouveau code.");
@@ -156,7 +161,7 @@ public class UtilisateurService {
 		}
 		
 		if(!BCrypt.checkpw(code,ancien.getCodeVerification())) {
-			throw new UtilisateurException("Mot de passe incorecte.");
+			throw new UtilisateurException("Code incorecte.");
 		}
 		
 		if(!nouveau.equals(confirme)) {
@@ -166,8 +171,9 @@ public class UtilisateurService {
 		System.out.println(nouveau);
 		String hash = BCrypt.hashpw(nouveau, BCrypt.gensalt(12));
 		
+		utilisateur.setId(ancien.getId());
 		utilisateur.setMotDePasse(hash);
-		System.out.println("Normale : " + nouveau + " HACHE : " + hash + " ou " + utilisateur.getMotDePasse());
+
 		utilisateurdao.modifier(utilisateur);
 	}
 	

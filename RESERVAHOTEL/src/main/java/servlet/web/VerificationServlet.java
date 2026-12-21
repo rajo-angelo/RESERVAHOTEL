@@ -39,6 +39,11 @@ public class VerificationServlet extends HttpServlet {
             int arobase = email.indexOf('@');
             String masque = (arobase > 1) ? email.charAt(0) + "***" + email.substring(arobase) : email;
             req.setAttribute("emailMasque", masque);
+            
+            //a supprimer si on verifie vraiement l'email
+            req.setAttribute("info",  "Votre code de vérification est : " + code(req));
+            
+            
             req.getRequestDispatcher("WEB-INF/views/public/changerMotDePasse.jsp").forward(req, resp);
             
         } else {
@@ -108,8 +113,9 @@ public class VerificationServlet extends HttpServlet {
 				throw new ServletException(e);
 			} catch (UtilisateurException e) {
 				// TODO Auto-generated catch block
-				req.setAttribute("errer", e.getMessage());
-			} 	
+				req.setAttribute("erreur", e.getMessage());
+			} 
+            
             req.getRequestDispatcher("WEB-INF/views/public/changerMotDePasse.jsp").forward(req, resp);
 
         	
@@ -144,6 +150,10 @@ public class VerificationServlet extends HttpServlet {
 				utilisateur = utilisateurservice.trouver_compte_envoyer_code(utilisateur);
 			
 				req.getSession(true).setAttribute("emailAVerifier", utilisateur.getEmail());
+				
+				// a supprimer si on utilise le vrai verification par email
+				req.getSession(false).setAttribute("code", utilisateur.getCodeVerification());
+				
 				resp.sendRedirect(req.getContextPath() + "/verification?action=changermotdepasse");
 				
 				return;
@@ -162,14 +172,7 @@ public class VerificationServlet extends HttpServlet {
 			req.setAttribute("utilisateur", utilisateur);
 			req.getRequestDispatcher("/WEB-INF/views/public/trouverCompte.jsp").forward(req, resp);
 			break;
-        }
-        
-        
-        
-        
-        
-
-        	
+        }   	
         	
     }
 
@@ -178,6 +181,11 @@ public class VerificationServlet extends HttpServlet {
         HttpSession session = req.getSession(false);           // false : ne crée pas de session
         return (session == null) ? null : (String) session.getAttribute("emailAVerifier");
     }
+    
+    private String code(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);           // false : ne crée pas de session
+        return (session == null) ? null : (String) session.getAttribute("code");
+    }
 
     /** Affiche la page avec l'email partiellement masqué : j***@gmail.com */
     private void afficher(HttpServletRequest req, HttpServletResponse resp, String email)
@@ -185,6 +193,10 @@ public class VerificationServlet extends HttpServlet {
         int arobase = email.indexOf('@');
         String masque = (arobase > 1) ? email.charAt(0) + "***" + email.substring(arobase) : email;
         req.setAttribute("emailMasque", masque);
+        
+        //a supprimer si on verifie vraiement l'email
+        req.setAttribute("info",  "Votre code de vérification est : " + code(req));
+        
         req.getRequestDispatcher("WEB-INF/views/public/verification.jsp").forward(req, resp);
     }
 }

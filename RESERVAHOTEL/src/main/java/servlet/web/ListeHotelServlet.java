@@ -46,7 +46,7 @@ public class ListeHotelServlet extends HttpServlet {
 		String ville = request.getParameter("ville");
 		
 		try {
-			hotels = hotelservice.rechecherHotelDisponible();
+			hotels = hotelservice.rechecher_hotel_disponible_a_chaémbre_disponible();
 		} catch (HotelException | SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -59,15 +59,29 @@ public class ListeHotelServlet extends HttpServlet {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-
+		
 		
 		try {
-//			reservation.setPersonnes(Integer.parseInt(request.getParameter("personnes")));
+			reservation.setPersonnes(Integer.parseInt(request.getParameter("personnes")));
+			hotels = hotelservice.rechecher_hotel_disponible(hotel, reservation);	
+		} catch (ReservationException | HotelException e) {
+			e.printStackTrace();				
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		} catch(NumberFormatException e) {
+			e.printStackTrace();
+		}
+
+		
+		
+		try {
 			reservation.setDateDepart(request.getParameter("depart"));
 			reservation.setDateExpiration(request.getParameter("arrive"));
-			hotels = hotelservice.rechecherHotelDisponible(hotel, reservation);	
-		} catch (ReservationException | HotelException | SQLException e) {
+			hotels = hotelservice.rechecher_hotel_disponible(hotel, reservation);	
+		} catch (ReservationException | HotelException e) {
 			e.printStackTrace();				
+		} catch (SQLException e) {
+			e.printStackTrace();
 		}
 		
 

@@ -11,7 +11,7 @@
 </c:if>
 <div class="stats">
   <div class="stat"><div class="muted small">Demandes à traiter</div><div class="n">${enAttente.size()}</div></div>
-  <div class="stat"><div class="muted small">Chambres occupées aujourd'hui</div><div class="n">${nbOccupees} / ${nbChambres}</div></div>
+  <div class="stat"><div class="muted small">Chambres occupées aujourd'hui</div><div class="n">${arrivees.size()} / ${hotel.getChambres().size()}</div></div>
   <div class="stat"><div class="muted small">Revenus du mois</div><div class="n"><fmt:formatNumber value="${revenusMois}" pattern="#,##0"/> Ar</div></div>
 </div>
 
@@ -54,7 +54,7 @@
     <div class="table-wrap"><table>
       <thead><tr><th>Client</th><th>Chambre</th><th>Départ</th><th>Personnes</th></tr></thead>
       <tbody><c:forEach var="b" items="${arrivees}">
-        <tr><td><c:out value="${b.getClient().getNom()}"/></td><td><c:out value="${b.getChambre().getNom()}"/></td><td>${b.getDateDepart()}</td><td>${b.getChambre().getCapacite()}</td></tr>
+        <tr><td><c:out value="${b.getClient().getNom()}"/></td><td><c:out value="${b.getChambre().getNom()}"/></td><td>${b.getDateDepart()}</td><td>${b.getPersonnes()}</td></tr>
       </c:forEach></tbody>
     </table></div>
   </c:otherwise>

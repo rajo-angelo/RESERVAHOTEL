@@ -18,7 +18,7 @@
   <div class="field" style="margin:0"><label for="arrive">Arrivée</label><input id="arrive" type="datetime-local" name="arrive"></div>
 
   <div class="field" style="margin:0"><label for="personnes">Personnes</label>
-    <input id="personnes" type="number" name="personnes" min="1" max="20" value="1"></div>
+    <input id="personnes" type="number" name="personnes" ></div>
   <button class="btn btn-primary" type="submit">Rechercher</button>
 </form>
 

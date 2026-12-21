@@ -15,6 +15,7 @@
     <a class="brand" href="${ctx}/home">RESERVAHOTEL</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav-links" id="nav" aria-label="Navigation principale">
+     <a href="${ctx}/home">Accueil</a>
       <a href="${ctx}/hotels">Hotels</a>
       <c:choose>
         <c:when test="${not empty sessionScope.utilisateur}">
