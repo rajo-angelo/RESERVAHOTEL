@@ -75,7 +75,7 @@
 <div class="container" style="padding-top:0">
   <div class="cta">
     <div><h2>Vous gérez un hôtel ?</h2><p>Publiez vos chambres et recevez des réservations en ligne.</p></div>
-    <a class="btn btn-gold" href="${ctx}/partner/register">Inscrire mon hôtel</a>
+    <a class="btn btn-gold" href="${ctx}/partenaire/inscription">Inscrire mon hôtel</a>
   </div>
 </div>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

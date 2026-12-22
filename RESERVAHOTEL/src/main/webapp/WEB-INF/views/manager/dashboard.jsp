@@ -12,7 +12,6 @@
 <div class="stats">
   <div class="stat"><div class="muted small">Demandes à traiter</div><div class="n">${enAttente.size()}</div></div>
   <div class="stat"><div class="muted small">Chambres occupées aujourd'hui</div><div class="n">${arrivees.size()} / ${hotel.getChambres().size()}</div></div>
-  <div class="stat"><div class="muted small">Revenus du mois</div><div class="n"><fmt:formatNumber value="${revenusMois}" pattern="#,##0"/> Ar</div></div>
 </div>
 
 <h2>Réservations à traiter</h2>

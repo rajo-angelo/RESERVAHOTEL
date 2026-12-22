@@ -25,7 +25,6 @@
           <td><span class="badge ${c.getStatut().equals('disponible') ? 'badge-actif' : 'badge-inactif'}"></span></td>
           <td class="right">
             <a class="btn btn-outline btn-sm" href="${ctx}/manager/chambre/modifier/${c.getId()}">Modifier</a>
-            <form action="${ctx}/manager/chambre/delete/${c.getId()}" method="post" data-confirm="Supprimer cette chambre ?"><button class="btn btn-danger btn-sm" type="submit">Supprimer</button></form>
           </td>
         </tr>
       </c:forEach>

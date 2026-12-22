@@ -12,9 +12,11 @@ import dao.HotelDao;
 import exception.ChambreException;
 import exception.HotelException;
 import exception.ManagerException;
+import exception.PhotoException;
 import exception.UtilisateurException;
 import model.Chambre;
 import model.Hotel;
+import model.Reservation;
 import util.Config;
 
 public class ChambreService {
@@ -43,4 +45,16 @@ public class ChambreService {
 			throw new  ChambreException(e.getMessage());
 		 }
 	}
+	
+	public Chambre chambre_en_detail_dans_hotel(Chambre chambre) throws SQLException , ChambreException, PhotoException, UtilisateurException, HotelException, ManagerException {
+		 
+			return chambredao.trouver_chambre_en_detail(chambre);
+
+	}
+	
+	public boolean estDisponible(Chambre chambre, Reservation reservation) throws SQLException, ChambreException {
+		return chambredao.estDisponible(chambre, reservation);
+	}
+
 }
+

@@ -47,12 +47,14 @@
     <c:otherwise>
       <c:forEach var="c" items="${hotel.getChambres()}">
         <article class="room">
+        	<a href="${ctx}/chambre?idChambre=${c.getId()}&arrive=${reservation.getDateExpiration()}&amp;depart=${reservation.getDateDepart()}&amp;personnes=${param.personnes}" aria-label="Voir ${c.getNom()}">
            <c:choose>
 			<c:when test="${not empty c.getPhotoPrincipale()}">
             	<img class="thumb" src="${ctx}/photo?idPhoto=${c.getPhotoPrincipale().getId()}" alt="" loading="lazy">
             </c:when>
             <c:otherwise><div class="ph"><c:out value="${c.getNom().substring(0,1)}"/></div></c:otherwise>
           </c:choose>
+           </a> 
           <div>
             <h3><c:out value="${c.getNom() }"></c:out></h3>
             <p class="muted small"><c:out value="${c.getType()}"/> - jusqu'à ${c.getCapacite()} personne(s)</p>

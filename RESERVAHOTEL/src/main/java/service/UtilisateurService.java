@@ -185,7 +185,10 @@ public class UtilisateurService {
 	}
 	
 	public Utilisateur login(String email, String mot_de_passe) throws UtilisateurException, SQLException {
+		Utilisateur u = new Utilisateur();
 		Utilisateur utilisateur = utilisateurdao.trouverParEmail(email);
+		
+		u.setMotDePasse(mot_de_passe);
 		
         if (utilisateur != null && mot_de_passe != null && BCrypt.checkpw(mot_de_passe, utilisateur.getMotDePasse())) {   
             return utilisateur;

@@ -400,6 +400,11 @@ public class HotelDao {
 		return liste;
 	}
 	
+	public double revenueMoi(Hotel hotel) {
+		String sql = "SELECT h.nom , sum(r.prix_total) AS total FROM hotels h JOIN chambres c ON c.id_hotel = h.id JOIN reservations r ON c.id = r.id_chambre WHERE h.id = ? and r.statut in ('en_cours','terminee') group by h.id";
+		return 0;
+	}
+	
 	
 	public ArrayList<Hotel> liste_hotel_n_premier_populaire(int n) throws SQLException, UtilisateurException, HotelException, ManagerException, ChambreException, PhotoException{
 		ArrayList<Hotel> liste = new ArrayList<>();

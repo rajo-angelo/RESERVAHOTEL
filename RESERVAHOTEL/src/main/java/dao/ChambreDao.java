@@ -312,6 +312,28 @@ public class ChambreDao {
 	}
 	
 	
+	public boolean estDisponible(Chambre chambre, Reservation reservation) throws SQLException, ChambreException{
+		
+		ReservationDao reservationdao = new ReservationDao();
+		reservationdao.misAjoursAutomatiqueReservation(48);
+		chambre.setStatut("disponible");
+		
+		String sql = requetteDisponibilite(chambre,reservation,"rechercher");
+		
+		try(Connection conn = ConnexionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequetterDisponible(ps,chambre,reservation,"rechercher");
+
+			ResultSet res = ps.executeQuery();
+			if(res.next()) {
+					return true;
+				}
+		}	
+		return false;
+	}
+	
+	
 	public Chambre trouverChambreDisponibleDetail(Reservation reservation) throws SQLException, UtilisateurException, ChambreException, HotelException, ManagerException, PhotoException{
 		
 		ReservationDao reservationdao = new ReservationDao();
@@ -320,22 +342,18 @@ public class ChambreDao {
 		PhotoDao photodao = new PhotoDao();
 		Photo photoPrincipale = new Photo();
 		ArrayList<Photo> photos = new ArrayList<>();
-		System.out.println("Ato isika izao");
+		Chambre chambre = new Chambre();
 		
-		String sql = "SELECT * FROM chambres WHERE disponibilite = 'disponible' AND id = ? AND id NOT IN (SELECT id_chambre FROM reservations WHERE statut IN ('confirmee', 'en_attente','en_cours') AND (date_depart BETWEEN ? AND ? OR date_arrive BETWEEN ? AND ? ))";
+		String sql = requetteDisponibilite(chambre,reservation,"rechercher");
 		HotelDao hoteldao = new HotelDao();
 		Hotel hotel = new Hotel();
 		try(Connection conn = ConnexionBd.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				){
-			ps.setInt(1, reservation.getChambre().getId());
-			ps.setString(2, reservation.getDateDepart());
-			ps.setString(3, reservation.getDateExpiration());
-			ps.setString(4, reservation.getDateDepart());
-			ps.setString(5, reservation.getDateExpiration());
+			preparationRequetterDisponible(ps,chambre,reservation,"rechercher");
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
-				Chambre chambre = remplirChambre(res);
+				chambre = remplirChambre(res);
 				
 				photoPrincipale = photodao.trouverPhotoPrincipaleChambre(chambre.getId());
 				if(photoPrincipale != null) {
@@ -470,7 +488,7 @@ public class ChambreDao {
 	}
 	
 	public Chambre trouver_chambre_en_detail(Chambre chambre) throws SQLException, UtilisateurException, ChambreException, PhotoException, ChambreException, HotelException, ManagerException{
-		ArrayList<Chambre> liste = new ArrayList<>();
+
 		HotelDao hoteldao = new HotelDao();
 		PhotoDao photodao = new PhotoDao();
 		Photo photoPrincipale = new Photo();
@@ -489,7 +507,6 @@ public class ChambreDao {
 				photoPrincipale = photodao.trouverPhotoPrincipaleChambre(chambre.getId());
 				if(photoPrincipale != null ) {
 					chambre.setPhotoPrincipale(photoPrincipale);
-					System.out.println("Y A DES  PHOTOS DE  CHAMBRE " + chambre.getPhotoPrincipale().getChemin());
 				}
 				
 				photos = photodao.photosdeChambre(chambre.getId());
